@@ -2,7 +2,7 @@
 
 Projeto de dados de projeto de dados (projeto).
 
-O projeto coleta vagas de tecnologia no Brasil. Ele extrai as habilidades técnicas pedidas. Ele compara a demanda das empresas com os documentos de referência do fontes públicas (referências) e da comunidade técnica.
+O projeto coleta vagas de tecnologia no Brasil e extrai as habilidades técnicas demandadas pelo mercado. Esses dados serão posteriormente confrontados com as referências públicas e os referências técnicas.
 
 ## Resultado público
 
