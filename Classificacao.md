@@ -1,0 +1,48 @@
+# Classificação
+
+A classificação usa regras declaradas em YAML. Edite as regras, não o código.
+
+## Portão de relevância
+
+O portão descarta vagas fora de tecnologia. A busca dos portais devolve muito ruído (Analista Contábil, Analista Fiscal).
+
+```mermaid
+flowchart TD
+    T["Título"] --> X{Excluído?}
+    X -- sim --> N["Descarta"]
+    X -- não --> G{Sinal forte?}
+    G -- sim --> V["Vaga tech"]
+    G -- não --> D["Descrição"]
+    D --> B{Sinal forte?}
+    B -- sim --> V
+    B -- não --> N
+```
+
+O título aceita sinais amplos. A descrição aceita só sinais estritos. A descrição curta do Vagas.com é cheia de palavras genéricas.
+
+## Pontuação por área
+
+Cada área tem palavras-chave com peso.
+
+- Keyword no título vale `title_boost` (3x) mais que na descrição.
+- A área com maior pontuação vence.
+- Em empate, vence a área com evidência mais específica.
+- Abaixo de `min_score` (3,0), a vaga cai em `Outros/TI Geral`.
+
+## Extração de skills
+
+O `skills.yml` declara mais de 200 tecnologias com aliases.
+
+- O casamento é por palavra inteira. "go" não casa dentro de "Goiânia".
+- `C#` e `C++` preservam os símbolos.
+- Alias com maiúscula casa com caixa exata. O prefixo `~` força a caixa.
+- As seções de benefícios são ignoradas (`secoes_descarte.yml`).
+
+## Deduplicação
+
+A mesma vaga aparece em portais diferentes.
+
+- O fingerprint une título normalizado e empresa padronizada.
+- Nomes de empresa com sufixos e palavras genéricas são descartados.
+- Vaga sem empresa identificável não é cruzada entre portais.
+- Em duplicata, vence a ocorrência com descrição mais longa.

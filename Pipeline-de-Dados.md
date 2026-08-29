@@ -1,0 +1,62 @@
+# Pipeline de Dados
+
+## Coleta manual
+
+O pesquisador executa os comandos na máquina local.
+
+```mermaid
+sequenceDiagram
+    actor P as Pesquisador
+    participant M as main.py
+    participant F as Portais
+    participant I as import_csv.py
+    participant B as data/vagas.db
+    participant E as export_seed.py
+    participant R as report_db.py
+
+    P->>M: python main.py
+    M->>F: busca por 40 termos
+    F-->>M: vagas (CSV em output/)
+    P->>I: python scripts/import_csv.py
+    I->>B: UPSERT das vagas e tecnologias
+    P->>E: python scripts/export_seed.py
+    E->>B: consulta
+    B-->>E: vagas consolidadas
+    E->>E: grava seed/vagas.csv
+    P->>R: python scripts/report_db.py
+    R->>B: consulta
+    R->>R: relatório MD e gráficos PNG
+```
+
+## Coleta diária automatizada
+
+O cron-job.org dispara o workflow três vezes ao dia: 09:16, 14:16 e 19:16 (horário de Brasília).
+
+```mermaid
+sequenceDiagram
+    participant C as cron-job.org
+    participant W as GitHub Actions (daily_scraper)
+    participant F as Portais
+    participant E as Scripts de enriquecimento
+    participant G as GitHub (main)
+    participant P as GitHub Pages
+
+    C->>W: dispatch (3x ao dia)
+    W->>F: coleta com --no-enrich
+    F-->>W: CSVs da rodada
+    W->>W: import_csv: seed + rodada
+    W->>E: enrich_outras_fontes (ProgramaThor primeiro)
+    W->>E: enrich_descriptions (LinkedIn)
+    W->>W: reclassify_areas
+    W->>W: export_seed + export_pages_data + report_db
+    W->>G: commit e push
+    W->>P: upload-pages-artifact + deploy-pages
+    P-->>W: dashboard atualizado
+```
+
+## Regras do fluxo
+
+- O enriquecimento marca vaga 404 com `enrich_encerrada = 1`. A vaga não é buscada de novo.
+- A descrição salva nunca é apagada por uma linha sem descrição.
+- A área boa nunca é rebaixada por uma linha sem descrição.
+- O push do bot não dispara workflows. Por isso o deploy roda dentro do mesmo workflow.
