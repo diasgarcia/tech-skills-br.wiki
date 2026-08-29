@@ -10,7 +10,7 @@ O workflow não usa crons nativos do GitHub. O agendador do GitHub atrasava e de
 
 ```mermaid
 flowchart TD
-    A["Coleta gratuita<br>--no-enrich"] --> B["Importa seed + rodada"]
+    A["Coleta de todas as fontes<br>--no-enrich, paginação natural de cada uma"] --> B["Importa seed + rodada"]
     B --> C["Enriquecimento<br>outras fontes, depois LinkedIn"]
     C --> D["Reclassifica áreas"]
     D --> E["Exporta seed, JSON e relatórios"]

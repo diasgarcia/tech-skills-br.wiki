@@ -47,7 +47,7 @@ python scripts/report_db.py
 
 O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia, todos os dias (incluindo fins de semana), às 09:16, 14:16 e 19:16 (horário de Brasília). Cada execução:
 
-1. Coleta as novas vagas dos portais públicos com `--no-enrich`.
+1. Coleta as novas vagas de todas as fontes com `--no-enrich`, cada uma paginando até o seu limite natural.
 2. Importa o histórico (`seed/vagas.csv`) e as novas vagas no SQLite do runner.
 3. Enriquece as descrições pendentes (outras fontes primeiro, depois LinkedIn).
 4. Reclassifica as áreas das vagas pendentes.
@@ -70,7 +70,7 @@ Uso: python main.py [OPÇÕES]
 | **`--sources`** | Lista | `gupy vagas programathor trampos linkedin solides geekhunter` | Portais a consultar. Opções: `gupy`, `vagas`, `programathor`, `trampos`, `linkedin`, `solides`, `geekhunter`. |
 | **`--terms`** | Lista | 40 termos nativos | Sobrescreve os termos de busca padrão (definidos em `scraper/config.py`). |
 | **`--start-page`** | Int | `1` | Página inicial da busca por portal. Permite retomar coletas interrompidas. |
-| **`--max-pages`** | Int | `15` | Máximo de páginas navegadas por termo, por portal. |
+| **`--max-pages`** | Int | `15` | Teto de páginas navegadas por termo, por portal. Cada fonte tem seu próprio limite natural no código (`MAX_PAGES_PER_TERM`): vale o menor dos dois. |
 | **`--page-size`** | Int | `100` | Vagas por página. A Gupy aceita no máximo 100. |
 | **`--delay`** | Float | `1.5` | Segundos de espera entre requisições HTTP. |
 | **`--output`** | Caminho | `./output` | Diretório dos arquivos CSV, relatórios e gráficos PNG. |

@@ -1,4 +1,4 @@
-A classificação usa regras declaradas em YAML. Edite as regras, não o código.
+A classificação usa regras declaradas em YAML em `scraper/rules/`. Edite as regras, não o código — o mesmo vale para a coleta: os termos de busca e os filtros nativos por portal vivem em `coletores.yml`.
 
 ## Portão de relevância
 
