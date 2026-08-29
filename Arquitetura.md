@@ -24,7 +24,6 @@ class JobSource(ABC):
 | `gupy` | API REST | offset | Lote limitado a 100 itens. |
 | `linkedin` | HTML | start por página | Usa `geoId=106057199` (Brasil) para evitar vagas globais. |
 | `vagas` | HTML | ?pagina=N | Usa slugs de termos em URLs amigáveis. |
-| `programathor` | HTML | ?page=N | Campos do card identificados por ícone FontAwesome. A busca textual não funciona: usa filtros nativos de nível de entrada. |
 | `trampos` | API REST | ?page=N | Varre a listagem completa sem termo (~270 vagas) e o portão corta — a busca textual `tr=` é literal demais. |
 | `solides` | API REST | page numérica | Descrição completa já na listagem. `seniorities=junior` filtra nível; estágio/estagiário/trainee/aprendiz entram via busca `title=` (o portal casa por palavra: "estagio" não cobre "estagiario"). |
 | `geekhunter` | HTML (SSR) | ?page=N em /pt/vagas | Listagem única sem filtro de nível — o corte é nosso. Card traz snippet; descrição completa no detalhe. |

@@ -46,7 +46,7 @@ sequenceDiagram
     W->>F: coleta com --no-enrich
     F-->>W: CSVs da rodada
     W->>W: import_csv: seed + rodada
-    W->>E: enrich_outras_fontes (ProgramaThor primeiro)
+    W->>E: enrich_outras_fontes (Vagas, Trampos, Gupy, GeekHunter)
     W->>E: enrich_descriptions (LinkedIn)
     W->>W: reclassify_areas
     W->>W: export_seed + report_db + export_pages_data
