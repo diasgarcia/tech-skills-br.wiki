@@ -2,42 +2,24 @@ Este documento descreve os comandos do projeto: coleta, importação no banco, r
 
 ## Trilha Padrão de Execução
 
-Para uma rodada completa de coleta, sem desperdício de créditos de API, execute os passos abaixo na ordem.
+Para uma rodada completa de coleta, execute os passos abaixo na ordem.
 
 ```mermaid
 flowchart TD
-    A["1. Coleta Gratuita<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos)"] --> B["2. Coleta SerpApi<br><code>python main.py --sources serpapi --max-pages 1</code>"]
-    B --> C["3. Coleta TheirStack<br><code>python main.py --sources theirstack --max-pages 1 --page-size 8</code>"]
-    C --> D["4. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
-    D --> E["5. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
-    E --> F["6. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
+    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
+    B --> C["3. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
+    C --> D["4. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
 ```
 
-### 1. Coleta Gratuita (Ilimitada)
+### 1. Coleta (Portais Públicos)
 
-Executa a busca nos 5 portais gratuitos (Gupy, LinkedIn, Vagas.com, ProgramaThor e Trampos.co), sem consumir cota de API paga:
+Executa a busca nos 5 portais públicos (Gupy, LinkedIn, Vagas.com, ProgramaThor e Trampos.co):
 
 ```powershell
 python main.py
 ```
 
-### 2. Coleta Complementar SerpApi
-
-Executa a SerpApi (Google Jobs) de forma isolada. Consome cerca de 13 consultas da cota mensal:
-
-```powershell
-python main.py --sources serpapi --max-pages 1
-```
-
-### 3. Coleta Complementar TheirStack
-
-Executa a TheirStack de forma isolada. Coleta até 8 vagas por termo e consome de 80 a 100 créditos da cota:
-
-```powershell
-python main.py --sources theirstack --max-pages 1 --page-size 8
-```
-
-### 4. Importação e Deduplicação no Banco de Dados
+### 2. Importação e Deduplicação no Banco de Dados
 
 Lê os CSVs gerados em `output/`, resolve as datas de publicação, deduplica e insere ou atualiza as vagas no SQLite (`data/vagas.db`):
 
@@ -45,7 +27,7 @@ Lê os CSVs gerados em `output/`, resolve as datas de publicação, deduplica e 
 python scripts/import_csv.py
 ```
 
-### 5. Atualização do Snapshot Versionado
+### 3. Atualização do Snapshot Versionado
 
 Exporta todas as vagas consolidadas do banco para `seed/vagas.csv`, que fica pronto para versionamento no GitHub:
 
@@ -53,7 +35,7 @@ Exporta todas as vagas consolidadas do banco para `seed/vagas.csv`, que fica pro
 python scripts/export_seed.py
 ```
 
-### 6. Relatório Estatístico Consolidado
+### 4. Relatório Estatístico Consolidado
 
 Imprime o panorama geral no terminal, salva um relatório Markdown em `output/relatorio_banco_consolidado_AAAAMMDD_HHMMSS.md` e atualiza o snapshot `docs/relatorios/relatorio_banco_consolidado.md` com os gráficos PNG canônicos:
 
@@ -65,7 +47,7 @@ python scripts/report_db.py
 
 O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia (09:16, 14:16 e 19:16, horário de Brasília). Cada execução:
 
-1. Coleta as novas vagas dos portais gratuitos com `--no-enrich`.
+1. Coleta as novas vagas dos portais públicos com `--no-enrich`.
 2. Importa o histórico (`seed/vagas.csv`) e as novas vagas no SQLite do runner.
 3. Enriquece as descrições pendentes (outras fontes primeiro, depois LinkedIn).
 4. Reclassifica as áreas das vagas pendentes.
@@ -85,8 +67,7 @@ Uso: python main.py [OPÇÕES]
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--sources`** | Lista | `gupy vagas programathor trampos linkedin` | Portais a consultar. Opções: `gupy`, `vagas`, `programathor`, `trampos`, `linkedin`, `theirstack`, `serpapi`. |
-| **`--locations`** | Lista | `todos` | Polos ou macrorregiões a consultar. Ex: `--locations nordeste sul` ou `--locations "Recife" "Florianópolis"`. |
+| **`--sources`** | Lista | `gupy vagas programathor trampos linkedin` | Portais a consultar. Opções: `gupy`, `vagas`, `programathor`, `trampos`, `linkedin`. |
 | **`--terms`** | Lista | 40 termos nativos | Sobrescreve os termos de busca padrão (definidos em `scraper/config.py`). |
 | **`--start-page`** | Int | `1` | Página inicial da busca por portal. Permite retomar coletas interrompidas. |
 | **`--max-pages`** | Int | `15` | Máximo de páginas navegadas por termo, por portal. |
@@ -103,9 +84,6 @@ Uso: python main.py [OPÇÕES]
 #### Exemplos
 
 ```powershell
-# Coleta apenas no Nordeste e no Sul:
-python main.py --locations nordeste sul
-
 # Coleta de teste rápida, com 1 página e termos específicos:
 python main.py --terms "engenheiro de dados junior" "analista de dados junior" --max-pages 1
 
@@ -312,7 +290,7 @@ LIMIT 15;
 
 ## Testes Automatizados
 
-A suíte tem 312 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
+A suíte tem 302 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
 
 ```powershell
 pytest

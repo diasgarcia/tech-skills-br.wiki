@@ -97,25 +97,11 @@ classDiagram
         +_modalidade(raw)
         +_descricao(raw)
     }
-    class SerpApiSource {
-        +name = "serpapi"
-        +label = "SerpApi (Google Jobs)"
-        +fetch_term(term)
-        +_parse(raw, term)
-    }
-    class TheirStackSource {
-        +name = "theirstack"
-        +label = "TheirStack API"
-        +fetch_term(term)
-        +_parse(raw, term)
-    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
     JobSource <|-- ProgramathorSource
     JobSource <|-- TramposSource
-    JobSource <|-- SerpApiSource
-    JobSource <|-- TheirStackSource
 
     class PoliteSession {
         +get(url)
