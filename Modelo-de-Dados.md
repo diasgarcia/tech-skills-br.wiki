@@ -60,10 +60,14 @@ classDiagram
         +_parse(raw, term)
     }
     class GupySource {
+        +name = "gupy"
+        +label = "Gupy"
         +fetch_term(term)
         +_parse(raw, term)
     }
     class LinkedInSource {
+        +name = "linkedin"
+        +label = "LinkedIn Jobs"
         +fetch_term(term)
         +_parse_page(html, term)
         +_parse_card(card, term)
@@ -71,11 +75,15 @@ classDiagram
         +_modalidade(location)
     }
     class VagasComSource {
+        +name = "vagas"
+        +label = "Vagas.com.br"
         +fetch_term(term)
         +_parse_page(html, term)
         +_workplace(location)
     }
     class ProgramathorSource {
+        +name = "programathor"
+        +label = "ProgramaThor"
         +fetch(terms)
         +fetch_term(term)
         +_parse_page(html, term)
@@ -83,16 +91,22 @@ classDiagram
         +_senioridade(campos)
     }
     class TramposSource {
+        +name = "trampos"
+        +label = "Trampos.co"
         +fetch_term(term)
         +_parse(raw, term)
         +_modalidade(raw)
         +_descricao(raw)
     }
     class SerpApiSource {
+        +name = "serpapi"
+        +label = "SerpApi (Google Jobs)"
         +fetch_term(term)
         +_parse(raw, term)
     }
     class TheirStackSource {
+        +name = "theirstack"
+        +label = "TheirStack API"
         +fetch_term(term)
         +_parse(raw, term)
     }
@@ -176,16 +190,20 @@ classDiagram
     vaga_tecnologia --> Tecnologia
 
     class ScriptImport {
-        +importar(csv_path)
+        <<modulo>>
+        importar(csv_path)
     }
     class ScriptExportSeed {
-        +exportar()
+        <<modulo>>
+        exportar()
     }
     class ScriptPages {
-        +export_all_pages_data()
+        <<modulo>>
+        export_all_pages_data()
     }
     class ScriptReport {
-        +generate_db_report()
+        <<modulo>>
+        generate_db_report()
     }
     ScriptImport --> Vaga : grava
     ScriptExportSeed --> Vaga : lê
