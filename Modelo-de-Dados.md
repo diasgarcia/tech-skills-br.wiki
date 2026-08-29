@@ -107,7 +107,7 @@ classDiagram
         +nome
         +grupo
     }
-    Vaga --> Tecnologia : N:N
+    Vaga --> Tecnologia : "N para N"
 
     class ScriptImport {
         +importar(csv)
