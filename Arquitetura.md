@@ -4,7 +4,7 @@ O sistema tem quatro camadas. Cada camada usa a anterior.
 
 ```mermaid
 flowchart LR
-    A["1. Ingestão<br>scraper/sources/"] --> B["2. Processamento<br>gate, dedupe, skills, áreas"]
+    A["1. Ingestão<br>scraper/sources/"] --> B["2. Processamento<br>dedupe, gate, áreas, skills"]
     B --> C["3. Persistência<br>SQLite + seed/vagas.csv"]
     C --> D["4. Consumo<br>JSON estáticos, relatórios, gráficos"]
 ```
@@ -34,11 +34,12 @@ class JobSource(ABC):
 ## 2. Processamento
 
 1. `seniority.py` descarta vagas fora do nível de entrada.
-2. `classifier.py` descarta vagas fora de tecnologia (portão).
-3. `dedupe.py` une a mesma vaga anunciada em portais diferentes.
-4. `skills.py` extrai as tecnologias do texto.
+2. `dedupe.py` une a mesma vaga anunciada em portais diferentes.
+3. `classifier.py` descarta vagas fora de tecnologia (portão).
+4. `pipeline.py` enriquece as descrições das vagas do LinkedIn (a menos que a coleta rode com `--no-enrich`).
 5. `classifier.py` escolhe a área técnica.
-6. `geo.py` e `models.py` definem modalidade, polo e região.
+6. `skills.py` extrai as tecnologias do texto.
+7. `models.py` (`infer_workplace`) e `geo.py` definem modalidade, polo e região.
 
 ## 3. Persistência
 

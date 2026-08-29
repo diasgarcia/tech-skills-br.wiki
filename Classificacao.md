@@ -35,7 +35,7 @@ O `skills.yml` declara mais de 200 tecnologias com aliases.
 
 - O casamento é por palavra inteira. "go" não casa dentro de "Goiânia".
 - `C#` e `C++` preservam os símbolos.
-- Alias com maiúscula casa com caixa exata. O prefixo `~` força a caixa.
+- Alias com maiúscula casa com caixa exata e também sem diferenciar caixa (ex.: `pfSense`). O prefixo `~` restringe para só caixa exata.
 - As seções de benefícios são ignoradas (`secoes_descarte.yml`).
 
 ## Deduplicação

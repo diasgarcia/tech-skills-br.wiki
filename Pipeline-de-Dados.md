@@ -13,6 +13,7 @@ sequenceDiagram
     participant B as data/vagas.db
     participant E as export_seed.py
     participant R as report_db.py
+    participant G as GitHub (main)
 
     P->>M: python main.py
     M->>F: busca por 40 termos
@@ -26,6 +27,8 @@ sequenceDiagram
     P->>R: python scripts/report_db.py
     R->>B: consulta
     R->>R: relatório MD e gráficos PNG
+    P->>G: commit e push (seed, docs, site)
+    G-->>P: GitHub atualizado
 ```
 
 ## Coleta diária automatizada
@@ -48,7 +51,7 @@ sequenceDiagram
     W->>E: enrich_outras_fontes (ProgramaThor primeiro)
     W->>E: enrich_descriptions (LinkedIn)
     W->>W: reclassify_areas
-    W->>W: export_seed + export_pages_data + report_db
+    W->>W: export_seed + report_db + export_pages_data
     W->>G: commit e push
     W->>P: upload-pages-artifact + deploy-pages
     P-->>W: dashboard atualizado

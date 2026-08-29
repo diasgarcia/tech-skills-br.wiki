@@ -23,6 +23,8 @@ erDiagram
         float area_score
         string area_matches
         string search_term
+        datetime created_at
+        datetime updated_at
     }
     TECNOLOGIAS {
         int id PK
@@ -57,7 +59,6 @@ classDiagram
         +label
         +fetch(terms)
         +fetch_term(term)
-        +_parse(raw, term)
     }
     class GupySource {
         +name = "gupy"
@@ -123,7 +124,6 @@ classDiagram
         +get_json(url)
         +last_status_code
         +delay_seconds
-        +max_retries
     }
     JobSource --> PoliteSession
 
