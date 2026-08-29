@@ -6,14 +6,14 @@ Para uma rodada completa de coleta, execute os passos abaixo na ordem.
 
 ```mermaid
 flowchart TD
-    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos, Solides)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
+    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos, Solides, GeekHunter)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
     B --> C["3. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
     C --> D["4. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
 ```
 
 ### 1. Coleta (Portais Públicos)
 
-Executa a busca nos 6 portais públicos (Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos.co e Solides):
+Executa a busca nos 7 portais públicos (Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos.co, Solides e GeekHunter):
 
 ```powershell
 python main.py
@@ -67,7 +67,7 @@ Uso: python main.py [OPÇÕES]
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--sources`** | Lista | `gupy vagas programathor trampos linkedin solides` | Portais a consultar. Opções: `gupy`, `vagas`, `programathor`, `trampos`, `linkedin`, `solides`. |
+| **`--sources`** | Lista | `gupy vagas programathor trampos linkedin solides geekhunter` | Portais a consultar. Opções: `gupy`, `vagas`, `programathor`, `trampos`, `linkedin`, `solides`, `geekhunter`. |
 | **`--terms`** | Lista | 40 termos nativos | Sobrescreve os termos de busca padrão (definidos em `scraper/config.py`). |
 | **`--start-page`** | Int | `1` | Página inicial da busca por portal. Permite retomar coletas interrompidas. |
 | **`--max-pages`** | Int | `15` | Máximo de páginas navegadas por termo, por portal. |

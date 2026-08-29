@@ -116,12 +116,21 @@ classDiagram
         +fetch_term(term)
         +_parse(raw, term)
     }
+    class GeekHunterSource {
+        +name = "geekhunter"
+        +label = "GeekHunter"
+        +fetch(terms)
+        +fetch_term(term)
+        +_parse_page(html, term)
+        +_parse_card(card, term)
+    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
     JobSource <|-- ProgramathorSource
     JobSource <|-- TramposSource
     JobSource <|-- SolidesSource
+    JobSource <|-- GeekHunterSource
 
     class PoliteSession {
         +delay_seconds

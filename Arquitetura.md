@@ -27,6 +27,7 @@ class JobSource(ABC):
 | `programathor` | HTML | ?page=N | Campos do card identificados por ícone FontAwesome. A busca textual não funciona: usa filtros nativos de nível de entrada. |
 | `trampos` | API REST | ?page=N | Lê o nó `opportunities` da resposta. |
 | `solides` | API REST | page numérica | Descrição completa já na listagem. `seniorities=junior` filtra nível; estágio/trainee entram via busca `title=`. |
+| `geekhunter` | HTML (SSR) | ?page=N em /pt/vagas | Listagem única sem filtro de nível — o corte é nosso. Card traz snippet; descrição completa no detalhe. |
 
 ## 2. Processamento
 
