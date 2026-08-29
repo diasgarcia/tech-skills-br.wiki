@@ -48,4 +48,5 @@ flowchart LR
 - [Modelo de Dados](Modelo-de-Dados) — DER e diagrama de classes
 - [Classificação](Classificacao) — portão de relevância, áreas e skills
 - [Automação e Deploy](Automacao-e-Deploy) — cron, workflow e GitHub Pages
+- [Escopo e Limitações](Escopo-e-Limitacoes) — o que o projeto é e o que não é
 - [Agradecimentos](Agradecimentos) — créditos

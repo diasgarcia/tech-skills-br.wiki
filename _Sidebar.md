@@ -5,4 +5,5 @@
 - [Modelo de Dados](Modelo-de-Dados)
 - [Classificação](Classificacao)
 - [Automação e Deploy](Automacao-e-Deploy)
+- [Escopo e Limitações](Escopo-e-Limitacoes)
 - [Agradecimentos](Agradecimentos)
