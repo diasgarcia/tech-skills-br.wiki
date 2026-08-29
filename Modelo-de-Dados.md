@@ -109,11 +109,19 @@ classDiagram
         +_modalidade(raw)
         +_descricao(raw)
     }
+    class SolidesSource {
+        +name = "solides"
+        +label = "Solides"
+        +fetch(terms)
+        +fetch_term(term)
+        +_parse(raw, term)
+    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
     JobSource <|-- ProgramathorSource
     JobSource <|-- TramposSource
+    JobSource <|-- SolidesSource
 
     class PoliteSession {
         +delay_seconds
