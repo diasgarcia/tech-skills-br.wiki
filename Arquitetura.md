@@ -17,17 +17,17 @@ class JobSource(ABC):
     def fetch_term(self, term: str) -> list[Job]: ...
 ```
 
-`PoliteSession` faz as requisições. Ela tem delay e retry com backoff.
+`PoliteSession` faz as requisições. Ela tem delay e retry com backoff exponencial em erros transitórios (429, 500, 502, 503) e headers realistas para evitar falsos bloqueios.
 
-| Coletor | Integração | Paginação |
-| --- | --- | --- |
-| `gupy` | API REST | offset |
-| `linkedin` | HTML | start por página |
-| `vagas` | HTML | ?pagina=N |
-| `programathor` | HTML | ?page=N |
-| `trampos` | API REST | ?page=N |
-| `serpapi` | API REST | next_page_token |
-| `theirstack` | API REST | page numérica |
+| Coletor | Integração | Paginação | Particularidades |
+| --- | --- | --- | --- |
+| `gupy` | API REST | offset | Lote limitado a 100 itens. |
+| `linkedin` | HTML | start por página | Usa `geoId=106057199` (Brasil) para evitar vagas globais. |
+| `vagas` | HTML | ?pagina=N | Usa slugs de termos em URLs amigáveis. |
+| `programathor` | HTML | ?page=N | Campos do card identificados por ícone FontAwesome. A busca textual não funciona: usa filtros nativos de nível de entrada. |
+| `trampos` | API REST | ?page=N | Lê o nó `opportunities` da resposta. |
+| `serpapi` | API REST | next_page_token | Feed estruturado do Google Jobs no Brasil. |
+| `theirstack` | API REST | page numérica | Enriquece tecnologias e filtra por país (`BR`). |
 
 ## 2. Processamento
 

@@ -42,8 +42,10 @@ flowchart LR
 
 ## Páginas
 
+- [Manual de Uso](Manual-de-Uso) — comandos e referência de execução
 - [Arquitetura](Arquitetura) — camadas do sistema
 - [Pipeline de Dados](Pipeline-de-Dados) — diagramas de sequência
 - [Modelo de Dados](Modelo-de-Dados) — DER e diagrama de classes
 - [Classificação](Classificacao) — portão de relevância, áreas e skills
 - [Automação e Deploy](Automacao-e-Deploy) — cron, workflow e GitHub Pages
+- [Agradecimentos](Agradecimentos) — créditos

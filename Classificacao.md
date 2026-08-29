@@ -27,9 +27,20 @@ Cada área tem palavras-chave com peso.
 - Em empate, vence a área com evidência mais específica.
 - Abaixo de `min_score` (3,0), a vaga cai em `Outros/TI Geral`.
 
+As 17 áreas do vocabulário:
+
+`Data`, `Inteligência Artificial`, `Frontend`, `Backend`, `Mobile`, `DevOps`, `QA`, `Fullstack`, `Engenharia de Software`, `Design / UI / UX`, `Sistemas / ERP`, `Service Desk / Help Desk`, `Field Service / Hardware`, `Suporte Técnico`, `Infraestrutura / Redes`, `Segurança`, `Hardware / Eletrônica` (mais o fallback `Outros/TI Geral`).
+
 ## Extração de skills
 
-O `skills.yml` declara mais de 200 tecnologias com aliases.
+O `skills.yml` declara mais de 200 tecnologias com aliases, organizadas em grupos:
+
+```yaml
+linguagens:
+  Python: [python, python3]
+  "C#": ["c#", csharp, c sharp]
+  Go: [golang, go lang, ~Go]
+```
 
 - O casamento é por palavra inteira. "go" não casa dentro de "Goiânia".
 - `C#` e `C++` preservam os símbolos.
@@ -44,3 +55,8 @@ A mesma vaga aparece em portais diferentes.
 - Nomes de empresa com sufixos e palavras genéricas são descartados.
 - Vaga sem empresa identificável não é cruzada entre portais.
 - Em duplicata, vence a ocorrência com descrição mais longa.
+
+## Modalidade e região
+
+- **Modalidade (`infer_workplace` em `models.py`):** decide entre Remoto, Híbrido e Presencial usando o rótulo explícito do portal, o texto do título e da descrição e a localização. O título vence a localização: um card com cidade, mas título "Trabalho Remoto", é Remoto.
+- **Estratificação por polos (`geo.py`):** mapeia 62 polos tecnológicos em 5 macrorregiões, definidos em `locations.yml`.

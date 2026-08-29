@@ -1,6 +1,8 @@
 - [Home](Home)
+- [Manual de Uso](Manual-de-Uso)
 - [Arquitetura](Arquitetura)
 - [Pipeline de Dados](Pipeline-de-Dados)
 - [Modelo de Dados](Modelo-de-Dados)
 - [Classificação](Classificacao)
 - [Automação e Deploy](Automacao-e-Deploy)
+- [Agradecimentos](Agradecimentos)
