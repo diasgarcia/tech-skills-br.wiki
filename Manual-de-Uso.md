@@ -6,14 +6,14 @@ Para uma rodada completa de coleta, execute os passos abaixo na ordem.
 
 ```mermaid
 flowchart TD
-    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, ProgramaThor, Trampos)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
+    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, Trampos, Solides, GeekHunter)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
     B --> C["3. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
     C --> D["4. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
 ```
 
 ### 1. Coleta (Portais Públicos)
 
-Executa a busca nos 5 portais públicos (Gupy, LinkedIn, Vagas.com, ProgramaThor e Trampos.co):
+Executa a busca nos 6 portais públicos (Gupy, LinkedIn, Vagas.com, Trampos.co, Solides e GeekHunter):
 
 ```powershell
 python main.py
@@ -45,9 +45,9 @@ python scripts/report_db.py
 
 ## Coleta Diária Automatizada
 
-O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia (09:16, 14:16 e 19:16, horário de Brasília). Cada execução:
+O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia, todos os dias (incluindo fins de semana), às 09:16, 14:16 e 19:16 (horário de Brasília). Cada execução:
 
-1. Coleta as novas vagas dos portais públicos com `--no-enrich`.
+1. Coleta as novas vagas de todas as fontes com `--no-enrich`, cada uma paginando até o seu limite natural.
 2. Importa o histórico (`seed/vagas.csv`) e as novas vagas no SQLite do runner.
 3. Enriquece as descrições pendentes (outras fontes primeiro, depois LinkedIn).
 4. Reclassifica as áreas das vagas pendentes.
@@ -67,10 +67,10 @@ Uso: python main.py [OPÇÕES]
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--sources`** | Lista | `gupy vagas programathor trampos linkedin` | Portais a consultar. Opções: `gupy`, `vagas`, `programathor`, `trampos`, `linkedin`. |
+| **`--sources`** | Lista | `gupy vagas trampos linkedin solides geekhunter` | Portais a consultar. Opções: `gupy`, `vagas`, `trampos`, `linkedin`, `solides`, `geekhunter`. |
 | **`--terms`** | Lista | 40 termos nativos | Sobrescreve os termos de busca padrão (definidos em `scraper/config.py`). |
 | **`--start-page`** | Int | `1` | Página inicial da busca por portal. Permite retomar coletas interrompidas. |
-| **`--max-pages`** | Int | `15` | Máximo de páginas navegadas por termo, por portal. |
+| **`--max-pages`** | Int | `15` | Teto de páginas navegadas por termo, por portal. Cada fonte tem seu próprio limite natural no código (`MAX_PAGES_PER_TERM`): vale o menor dos dois. |
 | **`--page-size`** | Int | `100` | Vagas por página. A Gupy aceita no máximo 100. |
 | **`--delay`** | Float | `1.5` | Segundos de espera entre requisições HTTP. |
 | **`--output`** | Caminho | `./output` | Diretório dos arquivos CSV, relatórios e gráficos PNG. |
@@ -178,7 +178,7 @@ Uso: python scripts/enrich_descriptions.py [OPÇÕES]
 
 ### 7. `scripts/enrich_outras_fontes.py` (Descrições de outras fontes)
 
-Busca a descrição completa das vagas pendentes de Vagas.com, Trampos, ProgramaThor e Gupy (descrições truncadas). Vaga que responde 404 é marcada com `enrich_encerrada = 1`. No fluxo diário, roda antes do LinkedIn porque o ProgramaThor é sensível a rajadas.
+Busca a descrição completa das vagas pendentes de Vagas.com, Trampos, Gupy (descrições truncadas) e GeekHunter (snippet do card). Vaga que responde 404 é marcada com `enrich_encerrada = 1`.
 
 ```text
 Uso: python scripts/enrich_outras_fontes.py [OPÇÕES]
@@ -273,20 +273,37 @@ GROUP BY regiao, workplace_type
 ORDER BY regiao, total_vagas DESC;
 ```
 
-#### C. Tecnologias Mais Pedidas em Vagas de Backend
+#### C. Buscar Vaga por Empresa e Título
+
+Troque os valores no topo (`empresa` e `titulo`) pelos seus termos de busca:
 
 ```sql
+WITH busca(empresa, titulo) AS (
+    SELECT 'nome da empresa', 'titulo da vaga'
+)
 SELECT
-    t.nome AS tecnologia,
-    COUNT(v.id) AS total_vagas
+    v.id,
+    v.title,
+    v.company,
+    v.area,
+    v.seniority,
+    v.location,
+    v.workplace_type,
+    v.published_date,
+    v.url,
+    COALESCE(GROUP_CONCAT(t.nome, ', '), '(nenhuma tecnologia)') AS tecnologias,
+    v.description,
+    v.enrich_encerrada
 FROM vagas v
-JOIN vaga_tecnologia vt ON v.id = vt.vaga_id
-JOIN tecnologias t ON t.id = vt.tecnologia_id
-WHERE v.area = 'Backend'
-GROUP BY t.nome
-ORDER BY total_vagas DESC
-LIMIT 15;
+LEFT JOIN vaga_tecnologia vt ON vt.vaga_id = v.id
+LEFT JOIN tecnologias t ON t.id = vt.tecnologia_id
+JOIN busca b ON 1=1
+WHERE v.company COLLATE NOCASE LIKE '%' || b.empresa || '%'
+  AND v.title COLLATE NOCASE LIKE '%' || b.titulo || '%'
+GROUP BY v.id;
 ```
+
+Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
 
 ## Testes Automatizados
 

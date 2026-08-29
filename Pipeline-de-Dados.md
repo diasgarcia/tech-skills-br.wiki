@@ -31,7 +31,7 @@ sequenceDiagram
 
 ## Coleta diária automatizada
 
-O cron-job.org dispara o workflow três vezes ao dia: 09:16, 14:16 e 19:16 (horário de Brasília).
+O cron-job.org dispara o workflow três vezes ao dia, todos os dias (incluindo fins de semana): 09:16, 14:16 e 19:16 (horário de Brasília).
 
 ```mermaid
 sequenceDiagram
@@ -42,11 +42,11 @@ sequenceDiagram
     participant G as GitHub (main)
     participant P as GitHub Pages
 
-    C->>W: dispatch (3x ao dia)
+    C->>W: dispatch (3x ao dia, todos os dias)
     W->>F: coleta com --no-enrich
     F-->>W: CSVs da rodada
     W->>W: import_csv: seed + rodada
-    W->>E: enrich_outras_fontes (ProgramaThor primeiro)
+    W->>E: enrich_outras_fontes (Vagas, Trampos, Gupy, GeekHunter)
     W->>E: enrich_descriptions (LinkedIn)
     W->>W: reclassify_areas
     W->>W: export_seed + report_db + export_pages_data

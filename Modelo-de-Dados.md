@@ -85,21 +85,6 @@ classDiagram
         +_workplace(location)
         +_text(node)
     }
-    class ProgramathorSource {
-        +name = "programathor"
-        +label = "ProgramaThor"
-        +fetch(terms)
-        +fetch_term(term)
-        +_parse_page(html, term)
-        +_parse_card(card, term)
-        +_fetch_with_playwright(url, params)
-        +_get_page_html(url, params)
-        +_campos(card)
-        +_local_e_modalidade(bruto)
-        +_senioridade(campos)
-        +_descricao(campos, tecnologias)
-        +_text(node)
-    }
     class TramposSource {
         +name = "trampos"
         +label = "Trampos.co"
@@ -109,11 +94,27 @@ classDiagram
         +_modalidade(raw)
         +_descricao(raw)
     }
+    class SolidesSource {
+        +name = "solides"
+        +label = "Solides"
+        +fetch(terms)
+        +fetch_term(term)
+        +_parse(raw, term)
+    }
+    class GeekHunterSource {
+        +name = "geekhunter"
+        +label = "GeekHunter"
+        +fetch(terms)
+        +fetch_term(term)
+        +_parse_page(html, term)
+        +_parse_card(card, term)
+    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
-    JobSource <|-- ProgramathorSource
     JobSource <|-- TramposSource
+    JobSource <|-- SolidesSource
+    JobSource <|-- GeekHunterSource
 
     class PoliteSession {
         +delay_seconds

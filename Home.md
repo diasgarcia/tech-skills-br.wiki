@@ -18,14 +18,14 @@ O diagrama mostra o sistema e os atores externos.
 %%{init: {"theme": "dark"}}%%
 flowchart LR
     P["Operador<br>opera o pipeline local"] --> S
-    C["cron-job.org<br>dispara 3x ao dia"] --> A
+    C["cron-job.org<br>dispara 3x ao dia<br>todos os dias"] --> A
 
     subgraph G["GitHub"]
         A["GitHub Actions<br>workflow de coleta"]
         W["GitHub Pages<br>dashboard + JSON"]
     end
 
-    S["Scraper local<br>main.py + scripts"] --> J["Portais de vagas<br>Gupy, LinkedIn, Vagas.com,<br>ProgramaThor, Trampos"]
+    S["Scraper local<br>main.py + scripts"] --> J["Portais de vagas<br>Gupy, LinkedIn, Vagas.com,<br>Trampos, Solides, GeekHunter"]
     A --> J
     A --> W
     W --> U["Consumidores da API<br>Postman, Python, Power BI"]
