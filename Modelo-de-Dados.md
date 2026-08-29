@@ -45,47 +45,120 @@ Regras:
 
 ## Diagrama de Classes
 
-O diagrama mostra apenas as classes principais.
+O diagrama completo é grande. Por isso ele está dividido em três partes.
+
+### Parte 1: Coletores e modelo de vaga
 
 ```mermaid
 classDiagram
     class JobSource {
         <<abstract>>
+        +name
+        +fetch(terms)
         +fetch_term(term)
+        +_parse(raw, term)
     }
     class GupySource
     class LinkedInSource
+    class VagasComSource
     class ProgramathorSource
+    class TramposSource
+    class SerpApiSource
+    class TheirStackSource
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
+    JobSource <|-- VagasComSource
     JobSource <|-- ProgramathorSource
+    JobSource <|-- TramposSource
+    JobSource <|-- SerpApiSource
+    JobSource <|-- TheirStackSource
 
     class PoliteSession {
-        +delay
-        +retry
+        +get(url)
+        +get_json(url)
+        +last_status_code
+        +delay_seconds
+        +max_retries
     }
     JobSource --> PoliteSession
 
     class Job {
+        +source
+        +external_id
         +title
+        +company
         +description
+        +workplace_type
+        +published_date
         +skills
         +area
+        +regiao
+        +polo
     }
-    JobSource --> Job
+    JobSource --> Job : produz
+```
 
+### Parte 2: Classificadores e deduplicação
+
+```mermaid
+classDiagram
     class AreaClassifier {
-        +classify(title, desc)
+        +is_tech(title, description)
+        +classify(title, description)
+        +score_all(title, description)
     }
     class SkillExtractor {
         +extract(texts)
+        +from_file(path)
     }
+    class GeoClassifier {
+        +classify(location, workplace_type)
+    }
+    class Deduplicador {
+        +deduplicate(jobs)
+    }
+```
+
+### Parte 3: Banco e scripts
+
+```mermaid
+classDiagram
     class Vaga {
+        +id
+        +source
+        +external_id
+        +title
+        +area
+        +enrich_encerrada
         +tecnologias
     }
     class Tecnologia {
+        +id
         +nome
+        +grupo
     }
-    Vaga --> Tecnologia
+    class vaga_tecnologia {
+        +vaga_id
+        +tecnologia_id
+    }
+    Vaga --> vaga_tecnologia
+    vaga_tecnologia --> Tecnologia
+
+    class ScriptImport {
+        +importar(csv_path)
+    }
+    class ScriptExportSeed {
+        +exportar()
+    }
+    class ScriptPages {
+        +export_all_pages_data()
+    }
+    class ScriptReport {
+        +generate_db_report()
+    }
+    ScriptImport --> Vaga : grava
+    ScriptExportSeed --> Vaga : lê
+    ScriptPages --> Vaga : lê
+    ScriptReport --> Vaga : lê
 ```
 
