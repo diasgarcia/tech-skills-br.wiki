@@ -178,6 +178,8 @@ classDiagram
 
 ### Parte 3: Banco e scripts
 
+`Vaga` e `Tecnologia` são modelos ORM do SQLAlchemy: no código elas têm só as colunas (atributos) e o `__repr__`. `vaga_tecnologia` não é uma classe, é uma tabela associativa.
+
 ```mermaid
 classDiagram
     class Vaga {
@@ -185,16 +187,24 @@ classDiagram
         +source
         +external_id
         +title
+        +company
         +area
         +enrich_encerrada
+        +published_date
+        +created_at
+        +updated_at
         +tecnologias
+        +__repr__()
     }
     class Tecnologia {
         +id
         +nome
         +grupo
+        +vagas
+        +__repr__()
     }
     class vaga_tecnologia {
+        <<tabela>>
         +vaga_id
         +tecnologia_id
     }
@@ -203,19 +213,28 @@ classDiagram
 
     class ScriptImport {
         <<modulo>>
+        CAMPOS_TEXTO
+        MIN_DATA_CORTE
         importar(csv_path)
+        csv_mais_recente(dir)
+        main()
     }
     class ScriptExportSeed {
         <<modulo>>
-        exportar()
+        COLUNAS_EXPORTACAO
+        exportar_seed(db_path)
+        main()
     }
     class ScriptPages {
         <<modulo>>
+        PAGES_API_DIR
         export_all_pages_data()
+        main()
     }
     class ScriptReport {
         <<modulo>>
-        generate_db_report()
+        generate_db_report(db_path)
+        main()
     }
     ScriptImport --> Vaga : grava
     ScriptExportSeed --> Vaga : lê
