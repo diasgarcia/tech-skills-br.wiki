@@ -45,81 +45,47 @@ Regras:
 
 ## Diagrama de Classes
 
+O diagrama mostra apenas as classes principais.
+
 ```mermaid
 classDiagram
     class JobSource {
         <<abstract>>
-        +name
-        +fetch(terms)
         +fetch_term(term)
-        +_parse(raw)
     }
     class GupySource
     class LinkedInSource
-    class VagasComSource
     class ProgramathorSource
-    class TramposSource
-    class SerpApiSource
-    class TheirStackSource
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
-    JobSource <|-- VagasComSource
     JobSource <|-- ProgramathorSource
-    JobSource <|-- TramposSource
-    JobSource <|-- SerpApiSource
-    JobSource <|-- TheirStackSource
 
     class PoliteSession {
-        +get()
-        +get_json()
         +delay
         +retry
     }
-    JobSource --> PoliteSession : usa
+    JobSource --> PoliteSession
 
     class Job {
-        +source
-        +external_id
         +title
         +description
         +skills
         +area
-        +workplace_type
     }
-    JobSource --> Job : produz
+    JobSource --> Job
 
     class AreaClassifier {
-        +is_tech(title, desc)
         +classify(title, desc)
     }
     class SkillExtractor {
         +extract(texts)
     }
-    class GeoClassifier {
-        +classify(location, workplace)
-    }
     class Vaga {
-        +source
-        +external_id
         +tecnologias
     }
     class Tecnologia {
         +nome
-        +grupo
     }
-    Vaga --> Tecnologia : "N para N"
-
-    class ScriptImport {
-        +importar(csv)
-    }
-    class ScriptExportSeed {
-        +exportar()
-    }
-    class ScriptPages {
-        +export_all_pages_data()
-    }
-    ScriptImport --> AreaClassifier : usa
-    ScriptImport --> GeoClassifier : usa
-    ScriptImport --> Vaga : grava
-    ScriptPages --> Vaga : lê
+    Vaga --> Tecnologia
 ```
+
