@@ -1,5 +1,3 @@
-# Arquitetura
-
 O sistema tem quatro camadas. Cada camada usa a anterior.
 
 ```mermaid

@@ -1,5 +1,3 @@
-# Modelo de Dados
-
 ## Diagrama Entidade-Relacionamento
 
 ```mermaid

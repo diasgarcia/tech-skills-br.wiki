@@ -1,5 +1,3 @@
-# Classificação
-
 A classificação usa regras declaradas em YAML. Edite as regras, não o código.
 
 ## Portão de relevância

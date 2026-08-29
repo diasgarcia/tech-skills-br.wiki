@@ -1,5 +1,3 @@
-# Automação e Deploy
-
 ## Agendamento
 
 O cron-job.org chama a API de dispatch do GitHub três vezes ao dia: 09:16, 14:16 e 19:16 (horário de Brasília).

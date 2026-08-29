@@ -1,5 +1,3 @@
-# Pipeline de Dados
-
 ## Coleta manual
 
 O pesquisador executa os comandos na máquina local.
