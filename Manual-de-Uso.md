@@ -273,20 +273,37 @@ GROUP BY regiao, workplace_type
 ORDER BY regiao, total_vagas DESC;
 ```
 
-#### C. Tecnologias Mais Pedidas em Vagas de Backend
+#### C. Buscar Vaga por Empresa e Título
+
+Troque os valores no topo (`empresa` e `titulo`) pelos seus termos de busca:
 
 ```sql
+WITH busca(empresa, titulo) AS (
+    SELECT 'nome da empresa', 'titulo da vaga'
+)
 SELECT
-    t.nome AS tecnologia,
-    COUNT(v.id) AS total_vagas
+    v.id,
+    v.title,
+    v.company,
+    v.area,
+    v.seniority,
+    v.location,
+    v.workplace_type,
+    v.published_date,
+    v.url,
+    COALESCE(GROUP_CONCAT(t.nome, ', '), '(nenhuma tecnologia)') AS tecnologias,
+    v.description,
+    v.enrich_encerrada
 FROM vagas v
-JOIN vaga_tecnologia vt ON v.id = vt.vaga_id
-JOIN tecnologias t ON t.id = vt.tecnologia_id
-WHERE v.area = 'Backend'
-GROUP BY t.nome
-ORDER BY total_vagas DESC
-LIMIT 15;
+LEFT JOIN vaga_tecnologia vt ON vt.vaga_id = v.id
+LEFT JOIN tecnologias t ON t.id = vt.tecnologia_id
+JOIN busca b ON 1=1
+WHERE v.company COLLATE NOCASE LIKE '%' || b.empresa || '%'
+  AND v.title COLLATE NOCASE LIKE '%' || b.titulo || '%'
+GROUP BY v.id;
 ```
+
+Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
 
 ## Testes Automatizados
 
