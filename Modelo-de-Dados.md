@@ -54,17 +54,48 @@ classDiagram
     class JobSource {
         <<abstract>>
         +name
+        +label
         +fetch(terms)
         +fetch_term(term)
         +_parse(raw, term)
     }
-    class GupySource
-    class LinkedInSource
-    class VagasComSource
-    class ProgramathorSource
-    class TramposSource
-    class SerpApiSource
-    class TheirStackSource
+    class GupySource {
+        +fetch_term(term)
+        +_parse(raw, term)
+    }
+    class LinkedInSource {
+        +fetch_term(term)
+        +_parse_page(html, term)
+        +_parse_card(card, term)
+        +_fetch_description(id)
+        +_modalidade(location)
+    }
+    class VagasComSource {
+        +fetch_term(term)
+        +_parse_page(html, term)
+        +_workplace(location)
+    }
+    class ProgramathorSource {
+        +fetch(terms)
+        +fetch_term(term)
+        +_parse_page(html, term)
+        +_get_page_html(url, params)
+        +_senioridade(campos)
+    }
+    class TramposSource {
+        +fetch_term(term)
+        +_parse(raw, term)
+        +_modalidade(raw)
+        +_descricao(raw)
+    }
+    class SerpApiSource {
+        +fetch_term(term)
+        +_parse(raw, term)
+    }
+    class TheirStackSource {
+        +fetch_term(term)
+        +_parse(raw, term)
+    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
