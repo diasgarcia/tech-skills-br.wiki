@@ -1,5 +1,3 @@
-## Emidio Lopes de Souza Neto
-
 Este projeto de dados foi construído e expandido a partir da base inicial do repositório [vagas-tech-junior](https://github.com/EmidioLP/vagas-tech-junior), idealizado e desenvolvido por:
 
 - **Emidio Lopes de Souza Neto**
