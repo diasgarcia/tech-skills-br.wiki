@@ -45,7 +45,7 @@ python scripts/report_db.py
 
 ## Coleta Diária Automatizada
 
-O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia (09:16, 14:16 e 19:16, horário de Brasília). Cada execução:
+O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia, todos os dias (incluindo fins de semana), às 09:16, 14:16 e 19:16 (horário de Brasília). Cada execução:
 
 1. Coleta as novas vagas dos portais públicos com `--no-enrich`.
 2. Importa o histórico (`seed/vagas.csv`) e as novas vagas no SQLite do runner.

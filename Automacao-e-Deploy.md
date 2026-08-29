@@ -1,6 +1,6 @@
 ## Agendamento
 
-O cron-job.org chama a API de dispatch do GitHub três vezes ao dia: 09:16, 14:16 e 19:16 (horário de Brasília).
+O cron-job.org chama a API de dispatch do GitHub três vezes ao dia, todos os dias (incluindo fins de semana): 09:16, 14:16 e 19:16 (horário de Brasília).
 
 O workflow não usa crons nativos do GitHub. O agendador do GitHub atrasava e derrubava as runs.
 
