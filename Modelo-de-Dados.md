@@ -148,19 +148,31 @@ classDiagram
 ```mermaid
 classDiagram
     class AreaClassifier {
+        +title_boost
+        +min_score
+        +areas
         +is_tech(title, description)
         +classify(title, description)
         +score_all(title, description)
     }
     class SkillExtractor {
+        +skills
+        +case_sensitive
+        +groups
+        +secoes_descarte
         +extract(texts)
         +from_file(path)
     }
     class GeoClassifier {
+        +polo_patterns
+        +ufs_map
         +classify(location, workplace_type)
     }
     class Deduplicador {
-        +deduplicate(jobs)
+        <<modulo>>
+        deduplicate(jobs)
+        _identidade_empresa(nome)
+        _mesma_empresa(a, b)
     }
 ```
 
