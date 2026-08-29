@@ -17,7 +17,7 @@ erDiagram
         string description
         string regiao
         string polo
-        int enrich_encerrada
+        boolean enrich_encerrada
         float area_score
         string area_matches
         string search_term
@@ -41,7 +41,7 @@ Regras:
 
 - `(source, external_id)` é UNIQUE. É a identidade real da vaga.
 - `vaga_tecnologia` é N:N. Ela liga vagas a tecnologias.
-- `enrich_encerrada = 1` marca vaga com anúncio encerrado. Ela não é buscada de novo.
+- `enrich_encerrada` verdadeiro marca vaga com anúncio encerrado. Ela não é buscada de novo.
 
 ## Diagrama de Classes
 
@@ -53,14 +53,17 @@ O diagrama completo é grande. Por isso ele está dividido em três partes.
 classDiagram
     class JobSource {
         <<abstract>>
-        +name
-        +label
+        +name = "base"
+        +label = "Base"
+        +session
+        +settings
+        +stats
         +fetch(terms)
         +fetch_term(term)
     }
     class GupySource {
         +name = "gupy"
-        +label = "Gupy"
+        +label = "Gupy (portal.gupy.io)"
         +fetch_term(term)
         +_parse(raw, term)
     }
@@ -72,6 +75,7 @@ classDiagram
         +_parse_card(card, term)
         +_fetch_description(id)
         +_modalidade(location)
+        +_text(node)
     }
     class VagasComSource {
         +name = "vagas"
@@ -79,6 +83,7 @@ classDiagram
         +fetch_term(term)
         +_parse_page(html, term)
         +_workplace(location)
+        +_text(node)
     }
     class ProgramathorSource {
         +name = "programathor"
@@ -86,14 +91,21 @@ classDiagram
         +fetch(terms)
         +fetch_term(term)
         +_parse_page(html, term)
+        +_parse_card(card, term)
+        +_fetch_with_playwright(url, params)
         +_get_page_html(url, params)
+        +_campos(card)
+        +_local_e_modalidade(bruto)
         +_senioridade(campos)
+        +_descricao(campos, tecnologias)
+        +_text(node)
     }
     class TramposSource {
         +name = "trampos"
         +label = "Trampos.co"
         +fetch_term(term)
         +_parse(raw, term)
+        +_url_da_vaga(raw)
         +_modalidade(raw)
         +_descricao(raw)
     }
@@ -104,10 +116,16 @@ classDiagram
     JobSource <|-- TramposSource
 
     class PoliteSession {
+        +delay_seconds
+        +timeout_seconds
+        +request_count
+        +last_status_code
         +get(url)
         +get_json(url)
-        +last_status_code
-        +delay_seconds
+        +post(url)
+        +post_json(url)
+        +_wait_turn()
+        +close()
     }
     JobSource --> PoliteSession
 
@@ -116,13 +134,23 @@ classDiagram
         +external_id
         +title
         +company
+        +url
         +description
+        +location
         +workplace_type
         +published_date
-        +skills
+        +search_term
         +area
+        +area_score
+        +area_matches
+        +seniority
+        +skills
         +regiao
         +polo
+        +fingerprint
+        +source_key
+        +searchable_text()
+        +to_row()
     }
     JobSource --> Job : produz
 ```
