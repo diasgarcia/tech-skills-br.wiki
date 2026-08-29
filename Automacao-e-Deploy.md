@@ -20,9 +20,9 @@ flowchart TD
 
 ## Deploy
 
-- `deploy_pages.yml` publica o artefato quando arquivos de `site/` mudam na main.
+- `deploy_pages.yml` publica o artefato quando arquivos de `api/web/` ou `.github/web/` mudam na main.
 - O push do bot usa `GITHUB_TOKEN`. Esse token não dispara workflows. Por isso o deploy roda dentro do próprio `daily_scraper.yml`.
-- O artefato do Pages é a pasta `site/`. A raiz do site é `site/index.html` e os JSON ficam em `site/api/`.
+- O artefato do Pages é montado pelo workflow: `.github/web/index.html` vira a raiz do site e os JSON de `api/web/` vão para `api/`.
 
 ## Conflito de dados
 

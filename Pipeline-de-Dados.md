@@ -25,7 +25,7 @@ sequenceDiagram
     P->>R: python scripts/report_db.py
     R->>B: consulta
     R->>R: relatório MD e gráficos PNG
-    P->>G: commit e push (seed, docs, site)
+    P->>G: commit e push (seed, docs, api/web)
     G-->>P: GitHub atualizado
 ```
 

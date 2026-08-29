@@ -48,6 +48,6 @@ class JobSource(ABC):
 
 ## 4. Consumo
 
-- `export_pages_data.py` gera os JSON em `site/api/`.
+- `export_pages_data.py` gera os JSON em `api/web/`.
 - `report_db.py` gera relatório e gráficos.
-- O GitHub Pages publica `site/`.
+- O GitHub Pages publica o artefato montado a partir de `.github/web/` e `api/web/`.

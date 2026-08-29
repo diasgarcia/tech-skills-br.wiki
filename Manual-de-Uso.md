@@ -181,7 +181,7 @@ python scripts/export_pages_data.py
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--output-dir`** | Caminho | `site/api` | Diretório de saída dos JSON. |
+| **`--output-dir`** | Caminho | `api/web` | Diretório de saída dos JSON. |
 
 O `scripts/import_csv.py` e o `scripts/report_db.py` executam este comando automaticamente ao final.
 
