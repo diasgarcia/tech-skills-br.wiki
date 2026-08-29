@@ -31,13 +31,13 @@ flowchart LR
     W --> U["Consumidores da API<br>Postman, Python, Power BI"]
     S --> G
 
-    style P fill:#1f6feb,stroke:#1f6feb,color:#fff
-    style S fill:#1f6feb,stroke:#1f6feb,color:#fff
-    style C fill:#8250df,stroke:#8250df,color:#fff
-    style A fill:#116329,stroke:#116329,color:#fff
-    style W fill:#116329,stroke:#116329,color:#fff
-    style J fill:#9a6700,stroke:#9a6700,color:#fff
-    style U fill:#57606a,stroke:#57606a,color:#fff
+    style P fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style S fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style W fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style U fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 ## Páginas
