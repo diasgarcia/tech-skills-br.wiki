@@ -15,6 +15,7 @@ O dashboard e a API JSON estão em:
 O diagrama mostra o sistema e os atores externos.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"clusterBkg": "#eaf5ea", "clusterBorder": "#116329", "primaryTextColor": "#1f2328"}}}%%
 flowchart LR
     P["Operador<br>opera o pipeline local"] --> S
     C["cron-job.org<br>dispara 3x ao dia"] --> A
@@ -37,7 +38,6 @@ flowchart LR
     style W fill:#116329,stroke:#116329,color:#fff
     style J fill:#9a6700,stroke:#9a6700,color:#fff
     style U fill:#57606a,stroke:#57606a,color:#fff
-    style G fill:#eaf5ea,stroke:#116329
 ```
 
 ## Páginas
