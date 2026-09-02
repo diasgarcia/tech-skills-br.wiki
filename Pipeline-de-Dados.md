@@ -58,7 +58,8 @@ sequenceDiagram
 ## Regras do fluxo
 
 - O enriquecimento marca a vaga como resolvida (`enrich_encerrada = 1`) quando a descrição foi salva com sucesso ou quando a fonte responde 404 (anúncio encerrado). 429 não marca: a vaga fica pendente para a próxima rodada.
-- A descrição salva nunca é apagada por uma linha sem descrição.
+- A descrição salva nunca é apagada por uma linha sem descrição — e snippet novo (card do portal, < 500 chars) também não regride uma descrição já enriquecida.
 - A área boa nunca é rebaixada por uma linha sem descrição.
+- O enriquecimento para o lote de uma fonte no primeiro 429 (ban/rate limit daquele domínio) e passa para a próxima; as fontes têm limites independentes.
 - O id do banco sobrevive entre runs pela coluna `db_id` do seed: o import restaura o id na criação da vaga e a atualização nunca troca.
 - O push do bot não dispara workflows. Por isso o deploy roda dentro do mesmo workflow.

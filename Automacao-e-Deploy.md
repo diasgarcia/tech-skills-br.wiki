@@ -2,7 +2,13 @@
 
 O cron-job.org chama a API de dispatch do GitHub três vezes ao dia, todos os dias (incluindo fins de semana): 09:16, 14:16 e 19:16 (horário de Brasília).
 
+Cada job do cron-job.org envia `inputs` no corpo do dispatch (`origem: cron` e `rodada: 1/2/3`), o que torna o rótulo do commit infalível — o horário do runner atrasa na fila e não serve como fonte da verdade. O botão manual usa `origem: manual`. Dispatches antigos sem inputs caem no fallback do relógio.
+
 O workflow não usa crons nativos do GitHub. O agendador do GitHub atrasava e derrubava as runs.
+
+## Commit de dados
+
+Os commits de dados (`daily_scraper.yml` e `enrich_manual.yml`) carregam no corpo um resumo gerado por `scripts/resumo_commit.py`: coleta (brutas/elegíveis), importação (novas/atualizadas), base (total por fonte), enriquecidas e pendentes por fonte. O assunto continua com a rodada e a data (`- 1/2/3` ou `- manual N`).
 
 ## Workflow
 

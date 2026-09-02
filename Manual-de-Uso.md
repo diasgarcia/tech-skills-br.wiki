@@ -307,7 +307,7 @@ Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
 
 ## Testes Automatizados
 
-A suíte tem 310 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
+A suíte tem 312 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
 
 ```powershell
 pytest
