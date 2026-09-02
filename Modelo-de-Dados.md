@@ -40,6 +40,7 @@ erDiagram
 Regras:
 
 - `(source, external_id)` é UNIQUE. É a identidade real da vaga.
+- O `id` inteiro é gerado pelo banco e **persistido no seed** pela coluna `db_id`: o runner do CI recria o banco do zero a cada run e, sem isso, os ids mudariam para quase todas as vagas a cada coleta. O import restaura o `db_id` na criação; atualização nunca troca id.
 - `vaga_tecnologia` é N:N. Ela liga vagas a tecnologias.
 - `enrich_encerrada` verdadeiro marca vaga com anúncio encerrado. Ela não é buscada de novo.
 

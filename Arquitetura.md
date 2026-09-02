@@ -40,10 +40,10 @@ class JobSource(ABC):
 
 ## 3. Persistência
 
-- `data/vagas.db` — banco SQLite local.
+- `data/vagas.db` — banco SQLite local (o projeto é SQLite-only).
 - `seed/vagas.csv` — snapshot versionado no GitHub.
 
-`import_csv.py` faz o UPSERT pela identidade `(source, external_id)`.
+`import_csv.py` faz o UPSERT pela identidade `(source, external_id)` e restaura o `db_id` persistido no seed — o runner recria o banco a cada run, e sem isso os ids mudariam a cada coleta.
 
 ## 4. Consumo
 

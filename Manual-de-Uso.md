@@ -95,7 +95,7 @@ python main.py --sources gupy
 
 Espelha o CSV mais recente (ou um CSV específico) no banco de dados relacional.
 
-Linhas que não passam no portão de relevância (`tech_gate` em `scraper/rules/areas.yml`) são ignoradas e contabilizadas como "Fora do escopo". Como o import é idempotente, reimportar o `seed/vagas.csv` com `--recriar` também remove do banco vagas antigas que deixaram de ser tech após um ajuste do portão.
+Linhas que não passam no portão de relevância (`tech_gate` em `scraper/rules/areas.yml`) são ignoradas e contabilizadas como "Fora do escopo". Como o import é idempotente, reimportar o `seed/vagas.csv` com `--recriar` também remove do banco vagas antigas que deixaram de ser tech após um ajuste do portão. O id de cada vaga é restaurado a partir da coluna `db_id` do seed (ids estáveis entre runs).
 
 ```text
 Uso: python scripts/import_csv.py [OPÇÕES]
@@ -104,7 +104,7 @@ Uso: python scripts/import_csv.py [OPÇÕES]
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | **`--csv`** | Caminho | Último CSV em `output/` | CSV a importar. |
-| **`--db`** | String | `data/vagas.db` | SQLite local ou URL PostgreSQL (`postgresql://user:pass@host/db`). |
+| **`--db`** | String | `data/vagas.db` | Caminho do banco SQLite. |
 | **`--referencia`** | Data | Data do arquivo | Data âncora (`AAAA-MM-DD`) para resolver datas relativas ("Há 3 dias", "Ontem"). |
 | **`--recriar`** | Flag | `False` | **Atenção:** apaga todas as tabelas e recria a base do zero antes de importar. |
 
@@ -128,7 +128,7 @@ Uso: python scripts/export_seed.py [OPÇÕES]
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--db`** | String | `data/vagas.db` | SQLite local ou URL PostgreSQL. |
+| **`--db`** | String | `data/vagas.db` | Caminho do banco SQLite. |
 | **`--output`** | Caminho | `seed/vagas.csv` | CSV de destino. |
 
 ### 4. `scripts/report_db.py` (Relatório Estatístico Consolidado)
@@ -141,7 +141,7 @@ Uso: python scripts/report_db.py [OPÇÕES]
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--db`** | String | `data/vagas.db` | SQLite local ou URL do PostgreSQL. |
+| **`--db`** | String | `data/vagas.db` | Caminho do banco SQLite. |
 | **`--no-export`** | Flag | `False` | Apenas exibe o resumo no terminal, sem salvar o arquivo `.md`. |
 | **`--no-charts`** | Flag | `False` | Não gera os gráficos PNG. |
 
@@ -307,7 +307,7 @@ Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
 
 ## Testes Automatizados
 
-A suíte tem 302 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
+A suíte tem 310 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
 
 ```powershell
 pytest

@@ -60,4 +60,5 @@ sequenceDiagram
 - O enriquecimento marca vaga 404 com `enrich_encerrada = 1`. A vaga não é buscada de novo.
 - A descrição salva nunca é apagada por uma linha sem descrição.
 - A área boa nunca é rebaixada por uma linha sem descrição.
+- O id do banco sobrevive entre runs pela coluna `db_id` do seed: o import restaura o id na criação da vaga e a atualização nunca troca.
 - O push do bot não dispara workflows. Por isso o deploy roda dentro do mesmo workflow.
