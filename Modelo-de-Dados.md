@@ -42,7 +42,7 @@ Regras:
 - `(source, external_id)` é UNIQUE. É a identidade real da vaga.
 - O `id` inteiro é gerado pelo banco e **persistido no seed** pela coluna `db_id`: o runner do CI recria o banco do zero a cada run e, sem isso, os ids mudariam para quase todas as vagas a cada coleta. O import restaura o `db_id` na criação; atualização nunca troca id.
 - `vaga_tecnologia` é N:N. Ela liga vagas a tecnologias.
-- `enrich_encerrada` verdadeiro marca vaga com anúncio encerrado. Ela não é buscada de novo.
+- `enrich_encerrada` marca o caso resolvido: busca de descrição **com sucesso** (mesmo que a postagem real do portal seja curta) ou **404** na fonte. A vaga não é buscada de novo; em 404, a descrição atual fica como está. **429 não marca** — a vaga permanece pendente e é tentada na próxima rodada.
 
 ## Diagrama de Classes
 
