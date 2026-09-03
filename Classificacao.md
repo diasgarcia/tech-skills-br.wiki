@@ -29,10 +29,10 @@ Cada área tem palavras-chave com peso.
 
 Duas regras recentes refinam a disputa:
 
-- **Precedência do título específico:** entre as áreas sinalizadas pelo título, a que casou keyword de **peso alto no título** vence as genéricas — "Estágio em Desenvolvimento de Software - Android" vai para `Mobile`, não para `Engenharia de Software` só porque a descrição repete o boilerplate de "engenharia de software".
+- **Precedência do título específico:** entre as áreas sinalizadas pelo título, a que casou keyword de **peso alto no título** vence as genéricas — "Estágio em Desenvolvimento de Software - Android" vai para `Mobile`, não para `Engenharia de Software` só porque a descrição repete o boilerplate de "engenharia de software". O mesmo vale para `Suporte Técnico`: "Analista de Suporte N1" vai para `Service Desk / Help Desk`, "Técnico Suporte VOLANTE" para `Field Service / Hardware`, e título com "infraestrutura" vai para `Infraestrutura / Redes`.
 - **Suporte disfarçado:** "Analista de Sistemas" cuja descrição é só atendimento/chamados vira `Suporte Técnico`; título de sustentação ("Analista de Sustentação de Sistemas") também. Título de dev ("Desenvolvedor de Software") **nunca** vira suporte (guarda de stack).
 
-O portão também exclui falsos positivos de título como "Programador de Corte a laser" (CNC) e "Estágio para Área de Processos e Qualidade".
+O portão também exclui falsos positivos de título como "Programador de Corte a laser" (CNC), "Estágio para Área de Processos e Qualidade" e vagas de campo/vendas/call center ("Instalador", "Promotor de Vendas", "Atendente de SAC", "Cobrança/Retenção"...). Suporte de TI continua entrando.
 
 As 17 áreas do vocabulário:
 
