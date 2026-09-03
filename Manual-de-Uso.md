@@ -273,13 +273,16 @@ GROUP BY regiao, workplace_type
 ORDER BY regiao, total_vagas DESC;
 ```
 
-#### C. Buscar Vaga por Empresa e Título
+#### C. Buscar Vaga por Empresa, Título ou Link
 
-Troque os valores no topo (`empresa` e `titulo`) pelos seus termos de busca:
+Troque os valores no topo pelos seus termos de busca. Use `NULL` nos campos que não quiser filtrar:
 
 ```sql
-WITH busca(empresa, titulo) AS (
-    SELECT 'nome da empresa', 'titulo da vaga'
+WITH busca(empresa, titulo, url) AS (
+    -- Opcao 1: por empresa + titulo
+    SELECT 'nava-technology-for-business-1', 'Analista de Suporte Técnico N1.5 Pleno', NULL
+    -- Opcao 2: pelo link (deixe os outros NULL)
+    -- SELECT NULL, NULL, 'analista-de-suporte-tecnico-n1-5-pleno-1'
 )
 SELECT
     v.id,
@@ -298,8 +301,9 @@ FROM vagas v
 LEFT JOIN vaga_tecnologia vt ON vt.vaga_id = v.id
 LEFT JOIN tecnologias t ON t.id = vt.tecnologia_id
 JOIN busca b ON 1=1
-WHERE v.company COLLATE NOCASE LIKE '%' || b.empresa || '%'
-  AND v.title COLLATE NOCASE LIKE '%' || b.titulo || '%'
+WHERE (b.empresa IS NULL OR v.company COLLATE NOCASE LIKE '%' || b.empresa || '%')
+  AND (b.titulo  IS NULL OR v.title   COLLATE NOCASE LIKE '%' || b.titulo  || '%')
+  AND (b.url     IS NULL OR v.url LIKE '%' || b.url || '%')
 GROUP BY v.id;
 ```
 
