@@ -110,12 +110,21 @@ classDiagram
         +_parse_page(html, term)
         +_parse_card(card, term)
     }
+    class InfoJobsSource {
+        +name = "infojobs"
+        +label = "InfoJobs"
+        +fetch(terms)
+        +fetch_term(term)
+        +_parse_page(html, term)
+        +_parse_card(card, term)
+    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
     JobSource <|-- TramposSource
     JobSource <|-- SolidesSource
     JobSource <|-- GeekHunterSource
+    JobSource <|-- InfoJobsSource
 
     class PoliteSession {
         +delay_seconds
