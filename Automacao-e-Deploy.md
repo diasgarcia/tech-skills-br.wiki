@@ -24,6 +24,8 @@ flowchart TD
     F --> G["Deploy interno no Pages"]
 ```
 
+Os gráficos e o relatório consolidado são gerados e commitados só na rodada das 09:16 (`report_db --no-charts` nas demais): o snapshot visual é diário, não três vezes ao dia.
+
 ## Deploy
 
 - O `deploy_pages.yml` atende alterações normais realizadas na main. Nas coletas automatizadas, como o push do bot utiliza `GITHUB_TOKEN` e não dispara um novo workflow, o `daily_scraper.yml` também realiza diretamente o deploy do Pages.

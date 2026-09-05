@@ -40,7 +40,7 @@ As 17 áreas do vocabulário:
 
 ## Extração de skills
 
-O `skills.yml` declara mais de 200 tecnologias com aliases, organizadas em grupos:
+O `skills.yml` declara 268 tecnologias com aliases, organizadas em grupos:
 
 ```yaml
 linguagens:
