@@ -6,4 +6,5 @@
 - [Classificação](Classificacao)
 - [Automação e Deploy](Automacao-e-Deploy)
 - [Escopo e Limitações](Escopo-e-Limitacoes)
+- [Limites e Bloqueios](Limites-e-Bloqueios)
 - [Agradecimentos](Agradecimentos)
