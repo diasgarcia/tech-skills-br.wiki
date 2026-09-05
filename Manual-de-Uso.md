@@ -6,14 +6,14 @@ Para uma rodada completa de coleta, execute os passos abaixo na ordem.
 
 ```mermaid
 flowchart TD
-    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, Trampos, Solides, GeekHunter, InfoJobs)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
+    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, Trampos, Solides, GeekHunter, InfoJobs, Abler, Recrutei)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
     B --> C["3. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
     C --> D["4. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
 ```
 
 ### 1. Coleta (Portais Públicos)
 
-Executa a busca nos 7 portais públicos (Gupy, LinkedIn, Vagas.com, Trampos.co, Solides, GeekHunter e InfoJobs):
+Executa a busca nos 9 portais públicos (Gupy, LinkedIn, Vagas.com, Trampos.co, Solides, GeekHunter, InfoJobs, Abler e Recrutei):
 
 ```powershell
 python main.py
@@ -67,7 +67,7 @@ Uso: python main.py [OPÇÕES]
 
 | Flag | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| **`--sources`** | Lista | `gupy vagas trampos linkedin solides geekhunter infojobs` | Portais a consultar. Opções: `gupy`, `vagas`, `trampos`, `linkedin`, `solides`, `geekhunter`, `infojobs`. |
+| **`--sources`** | Lista | `gupy vagas trampos linkedin solides geekhunter infojobs abler recrutei` | Portais a consultar. Opções: `gupy`, `vagas`, `trampos`, `linkedin`, `solides`, `geekhunter`, `infojobs`, `abler`, `recrutei`. |
 | **`--terms`** | Lista | 40 termos nativos | Sobrescreve os termos de busca padrão (definidos em `scraper/config.py`). |
 | **`--start-page`** | Int | `1` | Página inicial da busca por portal. Permite retomar coletas interrompidas. |
 | **`--max-pages`** | Int | `15` | Teto de páginas navegadas por termo, por portal. Cada fonte tem seu próprio limite natural no código (`MAX_PAGES_PER_TERM`): vale o menor dos dois. |
@@ -311,7 +311,7 @@ Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
 
 ## Testes Automatizados
 
-A suíte tem 337 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
+A suíte tem 369 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
 
 ```powershell
 pytest

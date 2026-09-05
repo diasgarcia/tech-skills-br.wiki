@@ -118,6 +118,24 @@ classDiagram
         +_parse_page(html, term)
         +_parse_card(card, term)
     }
+    class AblerSource {
+        +name = "abler"
+        +label = "Abler"
+        +fetch(terms)
+        +fetch_term(term)
+        +_coletar()
+        +_filtrar_sitemap(xml)
+        +_parse_page(html, url)
+    }
+    class RecruteiSource {
+        +name = "recrutei"
+        +label = "Recrutei"
+        +fetch(terms)
+        +fetch_term(term)
+        +_coletar_sitemap()
+        +_coletar_completa()
+        +_parse_page(html, url)
+    }
     JobSource <|-- GupySource
     JobSource <|-- LinkedInSource
     JobSource <|-- VagasComSource
@@ -125,6 +143,8 @@ classDiagram
     JobSource <|-- SolidesSource
     JobSource <|-- GeekHunterSource
     JobSource <|-- InfoJobsSource
+    JobSource <|-- AblerSource
+    JobSource <|-- RecruteiSource
 
     class PoliteSession {
         +delay_seconds
