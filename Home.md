@@ -25,7 +25,7 @@ flowchart LR
         W["GitHub Pages<br>dashboard + JSON"]
     end
 
-    S["Scraper local<br>main.py + scripts"] --> J["Portais de vagas<br>Gupy, LinkedIn, Vagas.com,<br>Trampos, Solides, GeekHunter,<br>InfoJobs, Abler, Recrutei"]
+    S["Scraper local<br>main.py + scripts"] --> J["Portais de vagas"]
     A --> J
     A --> W
     W --> U["Consumidores da API<br>Postman, Python, Power BI"]
