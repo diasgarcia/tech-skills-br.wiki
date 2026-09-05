@@ -13,6 +13,7 @@ Cada portal tem um coletor. Todos os coletores herdam de `JobSource`.
 
 ```python
 class JobSource(ABC):
+    def fetch(self, terms: list[str]) -> list[Job]: ...      # coletores sem busca textual sobrescrevem (filtros nativos/sitemap)
     @abstractmethod
     def fetch_term(self, term: str) -> list[Job]: ...
 ```
@@ -27,6 +28,9 @@ class JobSource(ABC):
 | `trampos` | API REST | ?page=N | Varre a listagem completa sem termo (~270 vagas) e o portão corta — a busca textual `tr=` é literal demais. |
 | `solides` | API REST | page numérica | Descrição completa já na listagem. `seniorities=junior` filtra nível; estágio/estagiário/trainee/aprendiz entram via busca `title=` (o portal casa por palavra: "estagio" não cobre "estagiario"). |
 | `geekhunter` | HTML (SSR) | ?page=N em /pt/vagas | Listagem única sem filtro de nível — o corte é nosso. Card traz snippet; descrição completa no detalhe. |
+| `infojobs` | HTML (SSR) | ?Page=N | Júnior entra pela busca textual `Palabra=` (o portal não tem filtro de júnior); estágio/trainee/aprendiz pelos filtros nativos de contrato. Bloqueio suave por IP (200 com body vazio) para a coleta. Teaser de 153 chars na listagem; descrição completa no detalhe. |
+| `abler` | HTML (SSR) + sitemap | offset por página | A API é fechada (403); a descoberta usa `sitemap.xml` (com `lastmod`) e cada vaga traz o objeto completo no `__NUXT__` — descrição integral, sem enriquecimento. Checkpoint em `abler_partial.csv` para retomar rodada interrompida. Diário: últimas 24h do sitemap; completa: `--abler-days` grande. |
+| `recrutei` | HTML (SSR) + sitemap | ?page=N em /vagas | Detalhe traz JSON-LD `JobPosting` completo (descrição, `datePosted`, empresa, local) — sem enriquecimento. Diário: `sitemap-vagas-1.xml` nas últimas 24h; completa: `--recrutei-full` (a listagem expõe todas as ativas; id numérico ou UUID). Checkpoint em `recrutei_partial.csv`. |
 
 ## 2. Processamento
 
