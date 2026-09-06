@@ -61,31 +61,24 @@ O diagrama mostra o que acontece com cada vaga, do portal até a base.
 
 ```mermaid
 %%{init: {"theme": "dark"}}%%
-flowchart LR
-    A["Portais<br>coletam a vaga"] --> B["Vaga bruta<br>título, empresa, local,<br>data e snippet"]
-    B --> C{"Modalidade<br>remoto / híbrido /<br>presencial?"}
-    C --> D{"Senioridade<br>júnior, estágio,<br>trainee, aprendiz?"}
-    D -- "não é nível<br>de entrada" --> X1["Descarta"]
-    D -- "sim" --> E{"Área de tecnologia<br>portão de relevância?"}
-    E -- "não-tech" --> X2["Descarta"]
-    E -- "tech" --> F["Área<br>classificador com pesos"]
-    F --> G["Skills<br>extrai do título + descrição<br>com o vocabulário (200+)"]
-    G --> H["Dedupe<br>URL + título + empresa"]
-    H --> I["Import<br>corte de 2026, UPSERT,<br>id estável (db_id)"]
-    I --> J["Base<br>seed/vagas.csv + API JSON<br>enriquecimento depois"]
+flowchart TB
+    A1["1. Portais<br>coletam a vaga"] --> A2["4. Senioridade<br>nível de entrada<br>(descarta pleno/sênior)"] --> A3["7. Dedupe<br>URL, título e empresa"]
+    B1["2. Vaga bruta<br>título, empresa,<br>local e data"] --> B2["5. Área<br>portão de relevância<br>(descarta não-tech)"] --> B3["8. Import<br>corte 2026, UPSERT,<br>id estável (db_id)"]
+    C1["3. Modalidade<br>remoto / híbrido /<br>presencial"] --> C2["6. Skills<br>título + descrição<br>vocabulário (200+)"] --> C3["9. Base<br>seed/vagas.csv<br>+ API JSON"]
 
-    style X1 fill:#8b0000,stroke:#8c959f,color:#fff
-    style X2 fill:#8b0000,stroke:#8c959f,color:#fff
-    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
+    A1 ~~~ B1 ~~~ C1
+    A2 ~~~ B2 ~~~ C2
+    A3 ~~~ B3 ~~~ C3
+
+    style A1 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A2 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A3 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B1 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B2 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B3 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C1 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C2 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C3 fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 Etapas:
