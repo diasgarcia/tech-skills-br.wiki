@@ -37,20 +37,25 @@ O cron-job.org dispara o workflow três vezes ao dia, todos os dias (incluindo f
 sequenceDiagram
     participant C as cron-job.org
     participant W as GitHub Actions (daily_scraper)
+    participant R as Release latest (vagas.db)
     participant F as Portais
     participant E as Scripts de enriquecimento
+    participant K as Kaggle
     participant G as GitHub (main)
     participant P as GitHub Pages
 
     C->>W: dispatch (3x ao dia, todos os dias)
-    W->>F: coleta com --no-enrich
+    W->>R: baixa vagas.db
+    W->>F: coleta paralela com --no-enrich
     F-->>W: CSVs da rodada
-    W->>W: import_csv: seed + rodada
+    W->>W: import_csv: rodada
     W->>E: enrich_outras_fontes (Vagas, Trampos, Gupy, GeekHunter, InfoJobs)
     W->>E: enrich_descriptions (LinkedIn)
     W->>W: reclassify_areas
+    W->>R: sobe vagas.db novo
     W->>W: export_seed + report_db + export_pages_data
-    W->>G: commit e push
+    W->>K: versao nova (se algo mudou)
+    W->>G: commit so do relatorio .md
     W->>P: upload-pages-artifact + deploy-pages
     P-->>W: dashboard atualizado
 ```

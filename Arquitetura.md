@@ -3,8 +3,8 @@ O sistema tem quatro camadas. Cada camada usa a anterior.
 ```mermaid
 flowchart LR
     A["1. Ingestão<br>scraper/sources/"] --> B["2. Processamento<br>dedupe, gate, áreas, skills"]
-    B --> C["3. Persistência<br>SQLite + seed/vagas.csv"]
-    C --> D["4. Consumo<br>JSON estáticos, relatórios, gráficos"]
+    B --> C["3. Persistência<br>SQLite (asset na release latest)"]
+    C --> D["4. Consumo<br>JSON estáticos, relatórios, Kaggle"]
 ```
 
 ## 1. Ingestão
@@ -45,12 +45,13 @@ class JobSource(ABC):
 ## 3. Persistência
 
 - `data/vagas.db` — banco SQLite local (o projeto é SQLite-only).
-- `seed/vagas.csv` — snapshot versionado no GitHub.
-
-`import_csv.py` faz o UPSERT pela identidade `(source, external_id)` e restaura o `db_id` persistido no seed — o runner recria o banco a cada run, e sem isso os ids mudariam a cada coleta.
+- O banco viaja como asset da release `latest` no GitHub. Cada rodada baixa o asset no início e sobe o novo no fim.
+- O git não guarda dados. O git guarda só código, regras e documentação.
+- `import_csv.py` faz o UPSERT pela identidade `(source, external_id)` e restaura o `db_id` persistido no seed — usado em importações manuais de CSVs antigos; no fluxo diário os ids persistem porque o próprio banco viaja como asset.
 
 ## 4. Consumo
 
 - `export_pages_data.py` gera os JSON em `api/web/`.
 - `report_db.py` gera relatório e gráficos.
+- `export_kaggle.py` exporta a base em Parquet para o dataset `rafaeldiasgarcia/tech-skills-br`.
 - O GitHub Pages publica o artefato montado a partir de `.github/web/` e `api/web/`.

@@ -6,9 +6,19 @@ Cada job do cron-job.org envia `inputs` no corpo do dispatch (`origem: cron` e `
 
 O workflow não usa crons nativos do GitHub. O agendador do GitHub atrasava e derrubava as runs.
 
+## Estado operacional
+
+A base vive fora do git. O arquivo `data/vagas.db` fica como asset da release `latest` no GitHub.
+
+Cada rodada baixa o asset no início. Ela sobe o novo banco no fim. O asset é sempre o estado mais novo.
+
+O git não guarda dados. O git guarda só código, regras e documentação.
+
 ## Commit de dados
 
-Os commits de dados (`daily_scraper.yml` e `enrich_manual.yml`) carregam no corpo um resumo gerado por `scripts/resumo_commit.py`: coleta (brutas/elegíveis), importação (novas/atualizadas), base (total por fonte), enriquecidas e pendentes por fonte. O assunto continua com a rodada e a data (`- 1/2/3` ou `- manual N`).
+O bot commita só o relatório consolidado em texto (`.md`), na rodada das 09:16 e em rodadas manuais. Os gráficos e os JSON não entram no git.
+
+O corpo do commit traz um resumo gerado por `scripts/resumo_commit.py`: coleta (brutas/elegíveis), importação (novas/atualizadas), base (total por fonte), enriquecidas e pendentes por fonte.
 
 ## Workflow
 
@@ -16,19 +26,29 @@ Os commits de dados (`daily_scraper.yml` e `enrich_manual.yml`) carregam no corp
 
 ```mermaid
 flowchart TD
-    A["Coleta de todas as fontes<br>--no-enrich, paginação natural de cada uma"] --> B["Importa seed + rodada"]
-    B --> C["Enriquecimento<br>outras fontes, depois LinkedIn"]
-    C --> D["Reclassifica áreas"]
-    D --> E["Exporta seed, JSON e relatórios"]
-    E --> F["Commit e push na main"]
-    F --> G["Deploy interno no Pages"]
+    A["Coleta paralela das fontes<br>--no-enrich, delays por fonte"] --> B["Baixa vagas.db do release latest"]
+    B --> C["Importa os CSVs da rodada"]
+    C --> D["Enriquecimento<br>outras fontes, depois LinkedIn"]
+    D --> E["Reclassifica áreas"]
+    E --> F["Sobe o vagas.db novo no release"]
+    F --> G["Relatório e JSON"]
+    G --> H["Kaggle: nova versão<br>se algo mudou"]
+    G --> I["Commit do relatório .md<br>rodada das 09:16 e manuais"]
+    G --> J["Deploy interno no Pages"]
 ```
 
-Os gráficos e o relatório consolidado são gerados e commitados só na rodada das 09:16 (`report_db --no-charts` nas demais): o snapshot visual é diário, não três vezes ao dia.
+O input `fontes` permite rodar só parte das fontes (vazio = todas). Útil em testes e auditorias.
+
+## Kaggle
+
+O dataset `rafaeldiasgarcia/tech-skills-br` recebe uma versão por rodada. A nota registra a data, a rodada e a quantidade de vagas.
+
+O workflow pula a versão quando nada mudou. A base é exportada em Parquet.
 
 ## Deploy
 
-- O `deploy_pages.yml` atende alterações normais realizadas na main. Nas coletas automatizadas, como o push do bot utiliza `GITHUB_TOKEN` e não dispara um novo workflow, o `daily_scraper.yml` também realiza diretamente o deploy do Pages.
+- O `deploy_pages.yml` baixa o banco do release e gera os JSON na hora. Ele serve deploys manuais.
+- Nas coletas automatizadas, o push do bot usa `GITHUB_TOKEN` e não dispara um novo workflow. O `daily_scraper.yml` faz o deploy do Pages direto.
 - O artefato do Pages é montado pelo workflow: `.github/web/index.html` vira a raiz do site e os JSON de `api/web/` vão para `api/`.
 
 ## Conflito de dados
