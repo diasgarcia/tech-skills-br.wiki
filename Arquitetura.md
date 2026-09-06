@@ -13,7 +13,7 @@ Cada portal tem um coletor. Todos os coletores herdam de `JobSource`.
 
 ```python
 class JobSource(ABC):
-    def fetch(self, terms: list[str]) -> list[Job]: ...      # coletores sem busca textual sobrescrevem (filtros nativos/sitemap)
+    def fetch(self, terms: list[str]) -> list[Job]: ...
     @abstractmethod
     def fetch_term(self, term: str) -> list[Job]: ...
 ```
