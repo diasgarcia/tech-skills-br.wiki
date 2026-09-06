@@ -88,15 +88,6 @@ flowchart TB
     style J fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
-Etapas:
-
-- **Modalidade**: vem do card quando o portal informa. Senão, uma heurística usa título, local e descrição.
-- **Senioridade**: filtro de nível de entrada. Vaga pleno/sênior é descartada.
-- **Área**: portão de relevância primeiro (vaga não-tech sai). Depois o classificador decide a área; título específico vence o genérico, e a descrição decide quando o título é genérico.
-- **Skills**: extração sobre título + descrição com o vocabulário de mais de 200 tecnologias.
-- **Dedupe**: mesma URL, mesmo título + empresa, ou mesma empresa escrita diferente viram uma vaga só.
-- **Import**: vagas anteriores a 2026 saem; o UPSERT preserva a descrição enriquecida e o id do banco.
-
 ## Regras do fluxo
 
 - O enriquecimento marca a vaga como resolvida (`enrich_encerrada = 1`) quando a descrição foi salva com sucesso ou quando a fonte responde 404 (anúncio encerrado). 429 não marca: a vaga fica pendente para a próxima rodada.
