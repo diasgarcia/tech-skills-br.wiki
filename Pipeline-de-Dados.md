@@ -62,23 +62,30 @@ O diagrama mostra o que acontece com cada vaga, do portal até a base.
 ```mermaid
 %%{init: {"theme": "dark"}}%%
 flowchart TB
-    A1["1. Portais<br>coletam a vaga"] --> A2["4. Senioridade<br>nível de entrada<br>(descarta pleno/sênior)"] --> A3["7. Dedupe<br>URL, título e empresa"]
-    B1["2. Vaga bruta<br>título, empresa,<br>local e data"] --> B2["5. Área<br>portão de relevância<br>(descarta não-tech)"] --> B3["8. Import<br>corte 2026, UPSERT,<br>id estável (db_id)"]
-    C1["3. Modalidade<br>remoto / híbrido /<br>presencial"] --> C2["6. Skills<br>título + descrição<br>vocabulário (200+)"] --> C3["9. Base<br>seed/vagas.csv<br>+ API JSON"]
+    A["1. Portais<br>coletam a vaga"] --> B["2. Vaga bruta<br>título, empresa, local e data"]
+    B --> C{"3. Modalidade?<br>remoto / híbrido / presencial"}
+    C --> D{"4. Senioridade?<br>nível de entrada"}
+    D -- "pleno/sênior" --> X1["Descarta"]
+    D -- "júnior, estágio,<br>trainee, aprendiz" --> E{"5. Área tech?<br>portão de relevância"}
+    E -- "não-tech" --> X2["Descarta"]
+    E -- "tech" --> F["6. Área<br>classificador com pesos"]
+    F --> G["7. Skills<br>título + descrição<br>vocabulário (200+)"]
+    G --> H["8. Dedupe<br>URL, título e empresa"]
+    H --> I["9. Import<br>corte 2026, UPSERT,<br>id estável (db_id)"]
+    I --> J["10. Base<br>seed/vagas.csv + API JSON"]
 
-    A1 ~~~ B1 ~~~ C1
-    A2 ~~~ B2 ~~~ C2
-    A3 ~~~ B3 ~~~ C3
-
-    style A1 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A2 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A3 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B1 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B2 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B3 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style C1 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style C2 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style C3 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style X1 fill:#8b0000,stroke:#8c959f,color:#fff
+    style X2 fill:#8b0000,stroke:#8c959f,color:#fff
+    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 Etapas:
