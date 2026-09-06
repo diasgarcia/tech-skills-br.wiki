@@ -10,6 +10,10 @@ O dashboard e a API JSON estão em:
 
 <https://diasgarcia.github.io/tech-skills-br/>
 
+A base diaria tambem fica no Kaggle:
+
+<https://www.kaggle.com/datasets/rafaeldiasgarcia/tech-skills-br>
+
 ## Diagrama de contexto
 
 O diagrama mostra o sistema e os atores externos.
