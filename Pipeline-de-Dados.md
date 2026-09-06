@@ -55,6 +55,48 @@ sequenceDiagram
     P-->>W: dashboard atualizado
 ```
 
+## Jornada de uma vaga
+
+O diagrama mostra o que acontece com cada vaga, do portal até a base.
+
+```mermaid
+%%{init: {"theme": "dark"}}%%
+flowchart LR
+    A["Portais<br>coletam a vaga"] --> B["Vaga bruta<br>título, empresa, local,<br>data e snippet"]
+    B --> C{"Modalidade<br>remoto / híbrido /<br>presencial?"}
+    C --> D{"Senioridade<br>júnior, estágio,<br>trainee, aprendiz?"}
+    D -- "não é nível<br>de entrada" --> X1["Descarta"]
+    D -- "sim" --> E{"Área de tecnologia<br>portão de relevância?"}
+    E -- "não-tech" --> X2["Descarta"]
+    E -- "tech" --> F["Área<br>classificador com pesos"]
+    F --> G["Skills<br>extrai do título + descrição<br>com o vocabulário (200+)"]
+    G --> H["Dedupe<br>URL + título + empresa"]
+    H --> I["Import<br>corte de 2026, UPSERT,<br>id estável (db_id)"]
+    I --> J["Base<br>seed/vagas.csv + API JSON<br>enriquecimento depois"]
+
+    style X1 fill:#8b0000,stroke:#8c959f,color:#fff
+    style X2 fill:#8b0000,stroke:#8c959f,color:#fff
+    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
+```
+
+Etapas:
+
+- **Modalidade**: vem do card quando o portal informa. Senão, uma heurística usa título, local e descrição.
+- **Senioridade**: filtro de nível de entrada. Vaga pleno/sênior é descartada.
+- **Área**: portão de relevância primeiro (vaga não-tech sai). Depois o classificador decide a área; título específico vence o genérico, e a descrição decide quando o título é genérico.
+- **Skills**: extração sobre título + descrição com o vocabulário de mais de 200 tecnologias.
+- **Dedupe**: mesma URL, mesmo título + empresa, ou mesma empresa escrita diferente viram uma vaga só.
+- **Import**: vagas anteriores a 2026 saem; o UPSERT preserva a descrição enriquecida e o id do banco.
+
 ## Regras do fluxo
 
 - O enriquecimento marca a vaga como resolvida (`enrich_encerrada = 1`) quando a descrição foi salva com sucesso ou quando a fonte responde 404 (anúncio encerrado). 429 não marca: a vaga fica pendente para a próxima rodada.
