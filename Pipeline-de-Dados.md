@@ -29,50 +29,30 @@ sequenceDiagram
     G-->>P: GitHub atualizado
 ```
 
-
 ## Coleta diária automatizada
 
 O cron-job.org dispara o workflow três vezes ao dia, todos os dias (incluindo fins de semana): 09:16, 14:16 e 19:16 (horário de Brasília).
 
 ```mermaid
-%%{init: {"theme": "dark"}}%%
-flowchart TB
-    subgraph R1 [ ]
-        direction LR
-        A1["1. Portais<br>coletam a vaga"] --> A2["2. Vaga bruta<br>título, empresa, local e data"]
-        A2 --> A3{"3. Modalidade?"}
-    end
-    subgraph R2 [ ]
-        direction LR
-        A4{"4. Senioridade?"} --> A5{"5. Área tech?"}
-        A5 --> A6["6. Área"]
-    end
-    subgraph R3 [ ]
-        direction LR
-        A7["7. Skills"] --> A8["8. Dedupe"]
-        A8 --> A9["9. Import"] --> A10["10. Base"]
-    end
+sequenceDiagram
+    participant C as cron-job.org
+    participant W as GitHub Actions (daily_scraper)
+    participant F as Portais
+    participant E as Scripts de enriquecimento
+    participant G as GitHub (main)
+    participant P as GitHub Pages
 
-    A3 --> A4
-    A6 --> A7
-    A4 -- "pleno/sênior" --> X1["Descarta"]
-    A5 -- "não-tech" --> X2["Descarta"]
-
-    style R1 fill:none,stroke:none
-    style R2 fill:none,stroke:none
-    style R3 fill:none,stroke:none
-    style X1 fill:#8b0000,stroke:#8c959f,color:#fff
-    style X2 fill:#8b0000,stroke:#8c959f,color:#fff
-    style A1 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A2 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A3 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A4 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A5 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A6 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A7 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A8 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A9 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A10 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    C->>W: dispatch (3x ao dia, todos os dias)
+    W->>F: coleta com --no-enrich
+    F-->>W: CSVs da rodada
+    W->>W: import_csv: seed + rodada
+    W->>E: enrich_outras_fontes (Vagas, Trampos, Gupy, GeekHunter, InfoJobs)
+    W->>E: enrich_descriptions (LinkedIn)
+    W->>W: reclassify_areas
+    W->>W: export_seed + report_db + export_pages_data
+    W->>G: commit e push
+    W->>P: upload-pages-artifact + deploy-pages
+    P-->>W: dashboard atualizado
 ```
 
 ## Jornada de uma vaga
@@ -82,42 +62,30 @@ O diagrama mostra o que acontece com cada vaga, do portal até a base.
 ```mermaid
 %%{init: {"theme": "dark"}}%%
 flowchart TB
-    subgraph R1 [ ]
-        direction LR
-        A1["1. Portais<br>coletam a vaga"] --> A2["2. Vaga bruta<br>título, empresa, local e data"]
-        A2 --> A3{"3. Modalidade?"}
-    end
-    subgraph R2 [ ]
-        direction LR
-        A4{"4. Senioridade?"} --> A5{"5. Área tech?"}
-        A5 --> A6["6. Área"]
-    end
-    subgraph R3 [ ]
-        direction LR
-        A7["7. Skills"] --> A8["8. Dedupe"]
-        A8 --> A9["9. Import"] --> A10["10. Base"]
-    end
+    A["1. Portais<br>coletam a vaga"] --> B["2. Vaga bruta<br>título, empresa, local e data"]
+    B --> C{"3. Modalidade?<br>remoto / híbrido / presencial"}
+    C --> D{"4. Senioridade?<br>nível de entrada"}
+    D -- "pleno/sênior" --> X1["Descarta"]
+    D -- "júnior, estágio,<br>trainee, aprendiz" --> E{"5. Área tech?<br>portão de relevância"}
+    E -- "não-tech" --> X2["Descarta"]
+    E -- "tech" --> F["6. Área<br>classificador com pesos"]
+    F --> G["7. Skills<br>título + descrição<br>vocabulário (200+)"]
+    G --> H["8. Dedupe<br>URL, título e empresa"]
+    H --> I["9. Import<br>corte 2026, UPSERT,<br>id estável (db_id)"]
+    I --> J["10. Base<br>seed/vagas.csv + API JSON"]
 
-    A3 --> A4
-    A6 --> A7
-    A4 -- "pleno/sênior" --> X1["Descarta"]
-    A5 -- "não-tech" --> X2["Descarta"]
-
-    style R1 fill:none,stroke:none
-    style R2 fill:none,stroke:none
-    style R3 fill:none,stroke:none
     style X1 fill:#8b0000,stroke:#8c959f,color:#fff
     style X2 fill:#8b0000,stroke:#8c959f,color:#fff
-    style A1 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A2 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A3 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A4 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A5 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A6 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A7 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A8 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A9 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style A10 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 Etapas:
