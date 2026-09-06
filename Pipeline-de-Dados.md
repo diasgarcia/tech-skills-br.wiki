@@ -62,26 +62,30 @@ O diagrama mostra o que acontece com cada vaga, do portal até a base.
 ```mermaid
 %%{init: {"theme": "dark"}}%%
 flowchart TB
-    A1["1. Portais<br>coletam a vaga"] --> A2["2. Vaga bruta<br>título, empresa, local e data"]
-    A2 --> A3{"3. Modalidade?"}
-    A3 --> A4{"4. Senioridade?"}
-    A4 --> A5{"5. Área tech?"}
-    A5 -- "tech" --> B1["6. Área"]
+    subgraph R1 [ ]
+        direction LR
+        A1["1. Portais<br>coletam a vaga"] --> A2["2. Vaga bruta<br>título, empresa, local e data"]
+        A2 --> A3{"3. Modalidade?"}
+    end
+    subgraph R2 [ ]
+        direction LR
+        A4{"4. Senioridade?"} --> A5{"5. Área tech?"}
+        A5 --> A6["6. Área"]
+    end
+    subgraph R3 [ ]
+        direction LR
+        A7["7. Skills"] --> A8["8. Dedupe"]
+        A8 --> A9["9. Import"] --> A10["10. Base"]
+    end
 
-    B1 --> B2["7. Skills"]
-    B2 --> B3["8. Dedupe"]
-    B3 --> B4["9. Import"]
-    B4 --> B5["10. Base"]
-
+    A3 --> A4
+    A6 --> A7
     A4 -- "pleno/sênior" --> X1["Descarta"]
     A5 -- "não-tech" --> X2["Descarta"]
 
-    A1 ~~~ B1
-    A2 ~~~ B2
-    A3 ~~~ B3
-    A4 ~~~ B4
-    A5 ~~~ B5
-
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
+    style R3 fill:none,stroke:none
     style X1 fill:#8b0000,stroke:#8c959f,color:#fff
     style X2 fill:#8b0000,stroke:#8c959f,color:#fff
     style A1 fill:#d0d7de,stroke:#8c959f,color:#24292f
@@ -89,11 +93,11 @@ flowchart TB
     style A3 fill:#d0d7de,stroke:#8c959f,color:#24292f
     style A4 fill:#d0d7de,stroke:#8c959f,color:#24292f
     style A5 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B1 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B2 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B3 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B4 fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B5 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A6 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A7 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A8 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A9 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A10 fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 Etapas:
