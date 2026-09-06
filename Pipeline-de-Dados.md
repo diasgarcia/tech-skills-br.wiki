@@ -62,30 +62,38 @@ O diagrama mostra o que acontece com cada vaga, do portal até a base.
 ```mermaid
 %%{init: {"theme": "dark"}}%%
 flowchart TB
-    A["1. Portais<br>coletam a vaga"] --> B["2. Vaga bruta<br>título, empresa, local e data"]
-    B --> C{"3. Modalidade?<br>remoto / híbrido / presencial"}
-    C --> D{"4. Senioridade?<br>nível de entrada"}
-    D -- "pleno/sênior" --> X1["Descarta"]
-    D -- "júnior, estágio,<br>trainee, aprendiz" --> E{"5. Área tech?<br>portão de relevância"}
-    E -- "não-tech" --> X2["Descarta"]
-    E -- "tech" --> F["6. Área<br>classificador com pesos"]
-    F --> G["7. Skills<br>título + descrição<br>vocabulário (200+)"]
-    G --> H["8. Dedupe<br>URL, título e empresa"]
-    H --> I["9. Import<br>corte 2026, UPSERT,<br>id estável (db_id)"]
-    I --> J["10. Base<br>seed/vagas.csv + API JSON"]
+    A1["1. Portais<br>coletam a vaga"] --> A2["2. Vaga bruta<br>título, empresa, local e data"]
+    A2 --> A3{"3. Modalidade?"}
+    A3 --> A4{"4. Senioridade?"}
+    A4 --> A5{"5. Área tech?"}
+    A5 -- "tech" --> B1["6. Área"]
+
+    B1 --> B2["7. Skills"]
+    B2 --> B3["8. Dedupe"]
+    B3 --> B4["9. Import"]
+    B4 --> B5["10. Base"]
+
+    A4 -- "pleno/sênior" --> X1["Descarta"]
+    A5 -- "não-tech" --> X2["Descarta"]
+
+    A1 ~~~ B1
+    A2 ~~~ B2
+    A3 ~~~ B3
+    A4 ~~~ B4
+    A5 ~~~ B5
 
     style X1 fill:#8b0000,stroke:#8c959f,color:#fff
     style X2 fill:#8b0000,stroke:#8c959f,color:#fff
-    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A1 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A2 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A3 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A4 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A5 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B1 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B2 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B3 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B4 fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B5 fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 Etapas:
