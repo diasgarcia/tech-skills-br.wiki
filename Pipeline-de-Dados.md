@@ -14,7 +14,7 @@ sequenceDiagram
     participant G as GitHub (main)
 
     P->>M: python main.py
-    M->>F: busca pelos termos do projeto (fontes sem busca textual usam filtros nativos ou sitemap)
+    M->>F: busca pelos termos do projeto
     F-->>M: vagas (CSV em output/)
     P->>I: python scripts/import_csv.py
     I->>B: UPSERT das vagas e tecnologias
