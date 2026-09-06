@@ -3,31 +3,34 @@
 O pesquisador executa os comandos na máquina local.
 
 ```mermaid
-sequenceDiagram
-    actor P as Pesquisador
-    participant M as main.py
-    participant F as Portais
-    participant I as import_csv.py
-    participant B as data/vagas.db
-    participant E as export_seed.py
-    participant R as report_db.py
-    participant G as GitHub (main)
+%%{init: {"theme": "dark"}}%%
+flowchart TB
+    A["1. Portais<br>coletam a vaga"] --> B["2. Vaga bruta<br>t├¡tulo, empresa, local e data"]
+    B --> C{"3. Modalidade?<br>remoto / h├¡brido / presencial"}
+    C --> D{"4. Senioridade?<br>n├¡vel de entrada"}
+    D -- "pleno/s├¬nior" --> X1["Descarta"]
+    D -- "j├║nior, est├ígio,<br>trainee, aprendiz" --> E{"5. ├ürea tech?<br>port├úo de relev├óncia"}
+    E -- "n├úo-tech" --> X2["Descarta"]
+    E -- "tech" --> F["6. ├ürea<br>classificador com pesos"]
+    F --> G["7. Skills<br>t├¡tulo + descri├º├úo<br>vocabul├írio (200+)"]
+    G --> H["8. Dedupe<br>URL, t├¡tulo e empresa"]
+    H --> I["9. Import<br>corte 2026, UPSERT,<br>id est├ível (db_id)"]
+    I --> J["10. Base<br>seed/vagas.csv + API JSON"]
 
-    P->>M: python main.py
-    M->>F: busca pelos termos do projeto
-    F-->>M: vagas (CSV em output/)
-    P->>I: python scripts/import_csv.py
-    I->>B: UPSERT das vagas e tecnologias
-    P->>E: python scripts/export_seed.py
-    E->>B: consulta
-    B-->>E: vagas consolidadas
-    E->>E: grava seed/vagas.csv
-    P->>R: python scripts/report_db.py
-    R->>B: consulta
-    R->>R: relatório MD e gráficos PNG
-    P->>G: commit e push (seed, docs, api/web)
-    G-->>P: GitHub atualizado
+    style X1 fill:#8b0000,stroke:#8c959f,color:#fff
+    style X2 fill:#8b0000,stroke:#8c959f,color:#fff
+    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
+
 
 ## Coleta diária automatizada
 
