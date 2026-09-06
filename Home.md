@@ -26,22 +26,30 @@ flowchart LR
 
     subgraph G["GitHub"]
         A["GitHub Actions<br>workflow de coleta"]
+        R["Release latest<br>vagas.db<br>estado operacional"]
         W["GitHub Pages<br>dashboard + JSON"]
     end
 
     S["Scraper local<br>main.py + scripts"] --> J["Portais de vagas"]
     A --> J
+    A --> R
+    R --> A
     A --> W
+    A --> K["Kaggle<br>dataset tech-skills-br<br>snapshots em Parquet"]
     W --> U["Consumidores da API<br>Postman, Python, Power BI"]
+    K --> Q["Consumidores do dataset<br>Notebooks, Data Explorer"]
     S --> G
 
     style P fill:#d0d7de,stroke:#8c959f,color:#24292f
     style S fill:#d0d7de,stroke:#8c959f,color:#24292f
     style C fill:#d0d7de,stroke:#8c959f,color:#24292f
     style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style R fill:#d0d7de,stroke:#8c959f,color:#24292f
     style W fill:#d0d7de,stroke:#8c959f,color:#24292f
     style J fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style K fill:#d0d7de,stroke:#8c959f,color:#24292f
     style U fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style Q fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 ## Páginas
