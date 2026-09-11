@@ -309,16 +309,3 @@ GROUP BY v.id;
 
 Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
 
-## Testes Automatizados
-
-A suíte tem 369 testes e cobre classificadores, coletores, expressões regulares e banco de dados. Para executar:
-
-```powershell
-pytest
-```
-
-Para verificar a cobertura:
-
-```powershell
-pytest --cov=scraper --cov=api --cov-report=term-missing
-```
