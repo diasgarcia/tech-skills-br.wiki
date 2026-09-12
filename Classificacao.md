@@ -54,7 +54,7 @@ linguagens:
 - Alias com maiúscula casa com caixa exata e também sem diferenciar caixa (ex.: `pfSense`). O prefixo `~` restringe para só caixa exata.
 - As seções de benefícios são ignoradas (`secoes_descarte.yml`).
 
-As regras descrevem o método; elas não demonstram, por si só, sua taxa de acerto. O [protocolo de validação quantitativa](Validacao-Quantitativa) prevê comparação com rótulos humanos. Casos usados para corrigir regras ficam no desenvolvimento; o teste final deve usar casos independentes. Os valores configurados de `title_boost` e `min_score` são ambos 3. Eles ainda precisam de avaliação empírica antes de serem considerados ótimos.
+As regras descrevem o método; elas não demonstram, por si só, sua taxa de acerto. O projeto ainda precisa definir como e quando fará a validação manual. Essa decisão está registrada na [issue #12](https://github.com/diasgarcia/tech-skills-br/issues/12). Os valores configurados de `title_boost` e `min_score` são ambos 3. Eles ainda não possuem uma avaliação empírica que demonstre que são os melhores valores.
 
 ## Deduplicação
 

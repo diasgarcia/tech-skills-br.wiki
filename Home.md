@@ -59,7 +59,6 @@ flowchart LR
 - [Pipeline de Dados](Pipeline-de-Dados) — diagramas de sequência
 - [Modelo de Dados](Modelo-de-Dados) — DER e diagrama de classes
 - [Classificação](Classificacao) — portão de relevância, áreas e skills
-- [Validação quantitativa](Validacao-Quantitativa) — referência humana, métricas e separação dos casos
 - [Automação e Deploy](Automacao-e-Deploy) — cron, workflow e GitHub Pages
 - [Escopo e Limitações](Escopo-e-Limitacoes) — recorte dos dados e ameaças à validade
 - [Agradecimentos](Agradecimentos) — créditos

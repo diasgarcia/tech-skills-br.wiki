@@ -34,9 +34,9 @@ A análise dos dados exige relacionar competências e conhecimentos transferíve
 
 #### Erros no processamento e uso de casos conhecidos
 
-Os filtros, a classificação e a extração usam regras. Os testes unitários verificam comportamentos esperados, mas não medem a taxa de acerto em anúncios reais. Ainda não há métricas publicadas com uma amostra de referência anotada por humanos segundo o [protocolo de validação](Validacao-Quantitativa).
+Os filtros, a classificação e a extração usam regras. Os testes unitários verificam comportamentos esperados, mas não medem a taxa de acerto em anúncios reais. Ainda não há métricas publicadas com uma amostra de referência anotada por humanos. A forma e o momento dessa avaliação ainda serão definidos.
 
-Parte das regras foi ajustada após a análise de erros na base. Esses casos são úteis para desenvolvimento, mas não fornecem uma avaliação independente das mesmas regras. O protocolo separa desenvolvimento, validação e teste. O teste fica reservado até o fim dos ajustes. Como o histórico já foi examinado em parte, a independência de uma amostra histórica depende de revisão; uma amostra futura pode oferecer uma avaliação mais forte.
+Parte das regras foi ajustada após a análise de erros na base. Esses casos são úteis para corrigir o sistema, mas não fornecem uma avaliação independente das mesmas regras. Como parte do histórico já foi examinada, uma avaliação com vagas antigas pode conter casos conhecidos. Uma amostra futura pode reduzir esse risco, mas adiar toda a validação também pode deixar problemas sem medição durante a coleta. Essa decisão permanece aberta na [issue #12](https://github.com/diasgarcia/tech-skills-br/issues/12).
 
 A deduplicação pode unir anúncios distintos da mesma empresa e manter cópias não reconhecidas. O cruzamento entre portais ocorre na rodada de coleta; a chave persistente do banco é o par fonte e identificador externo. Cópias que chegam em rodadas diferentes podem permanecer. A avaliação da classificação não resolve esse limite.
 
@@ -54,4 +54,4 @@ A localização informada pode indicar o escritório, o local de atuação ou a 
 
 Ranks e percentuais podem mudar com novas fontes, correções, descrições enriquecidas e versões da taxonomia. Resultados de períodos diferentes precisam identificar a base e as regras utilizadas. O Git preserva o código e o Kaggle mantém versões do dataset, mas a interpretação exige associar os dados à versão das regras.
 
-Classes raras e descrições ausentes podem tornar resultados instáveis. A amostra inicial de validação é um piloto; ela não garante uma estimativa precisa para cada skill ou área. O protocolo registra tamanho, composição, textos e hashes. Intervalos estatísticos, se calculados no futuro, não eliminam os vieses da amostra de conveniência.
+Classes raras e descrições ausentes podem tornar resultados instáveis. Uma futura validação precisa decidir como representar fontes, áreas, períodos, anúncios aceitos e anúncios descartados. Intervalos estatísticos, se calculados, não eliminam os vieses da amostra de conveniência.

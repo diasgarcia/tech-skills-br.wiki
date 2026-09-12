@@ -4,7 +4,6 @@
 - [Pipeline de Dados](Pipeline-de-Dados)
 - [Modelo de Dados](Modelo-de-Dados)
 - [Classificação](Classificacao)
-- [Validação quantitativa](Validacao-Quantitativa)
 - [Automação e Deploy](Automacao-e-Deploy)
 - [Escopo e Limitações](Escopo-e-Limitacoes)
 - [Limites e Bloqueios](Limites-e-Bloqueios)
