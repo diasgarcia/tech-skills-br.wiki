@@ -40,7 +40,7 @@ As 17 áreas do vocabulário:
 
 ## Extração de skills
 
-O `skills.yml` declara 268 tecnologias com aliases, organizadas em grupos:
+O `skills.yml` declara tecnologias e habilidades técnicas com aliases, organizadas em grupos. A quantidade muda conforme a versão da taxonomia:
 
 ```yaml
 linguagens:
@@ -53,6 +53,8 @@ linguagens:
 - `C#` e `C++` preservam os símbolos.
 - Alias com maiúscula casa com caixa exata e também sem diferenciar caixa (ex.: `pfSense`). O prefixo `~` restringe para só caixa exata.
 - As seções de benefícios são ignoradas (`secoes_descarte.yml`).
+
+As regras descrevem o método; elas não demonstram, por si só, sua taxa de acerto. O [protocolo de validação quantitativa](Validacao-Quantitativa) prevê comparação com rótulos humanos. Casos usados para corrigir regras ficam no desenvolvimento; o teste final deve usar casos independentes. Os valores configurados de `title_boost` e `min_score` são ambos 3. Eles ainda precisam de avaliação empírica antes de serem considerados ótimos.
 
 ## Deduplicação
 

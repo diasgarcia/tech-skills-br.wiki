@@ -246,7 +246,7 @@ print(f"Total de Vagas: {dados['metadados']['total_vagas']}")
 
 ### Consultas SQL Úteis
 
-#### A. Top 20 Tecnologias Mais Demandadas
+#### A. Top 20 Tecnologias Mais Citadas nos Anúncios
 
 ```sql
 SELECT
