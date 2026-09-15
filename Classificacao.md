@@ -68,4 +68,4 @@ A mesma vaga aparece em portais diferentes.
 ## Modalidade e região
 
 - **Modalidade (`infer_workplace` em `models.py`):** decide entre Remoto, Híbrido e Presencial usando o rótulo explícito do portal, o texto do título e da descrição e a localização. O título vence a localização: um card com cidade, mas título "Trabalho Remoto", é Remoto.
-- **Estratificação geográfica (`geo.py`):** mapeia 62 polos e agrupamentos geográficos definidos para o projeto, distribuídos nas 5 macrorregiões, conforme `locations.yml`.
+- **Estratificação geográfica (`geo.py`):** mapeia 62 polos e agrupamentos geográficos definidos pelo projeto, distribuídos nas 5 macrorregiões, conforme `locations.yml`.

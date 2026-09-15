@@ -1,6 +1,6 @@
 ## Escopo e Limitações
 
-O tech-skills-br apoia umo projeto de dados sobre as habilidades técnicas citadas em anúncios de vagas de entrada em tecnologia no Brasil. Os resultados descrevem os anúncios encontrados e as menções identificadas nos textos disponíveis.
+O tech-skills-br organiza dados sobre as habilidades técnicas citadas em anúncios de vagas de entrada em tecnologia no Brasil. Os resultados descrevem os anúncios encontrados e as menções identificadas nos textos disponíveis.
 
 ### Escopo
 
@@ -29,8 +29,6 @@ Uma menção no anúncio não mede a necessidade real da habilidade no trabalho,
 O vocabulário inclui linguagens, ferramentas, métodos, certificações e práticas técnicas. Ele não cobre todas as competências profissionais. Um termo ausente da taxonomia pode não aparecer no ranking. A ausência de uma skill registrada não prova ausência de requisito técnico.
 
 Nos rankings de skills do painel e do notebook, a frequência usa apenas anúncios com ao menos uma habilidade identificada como base. No explorador por área, a base se restringe à área selecionada. Uma vaga pode citar várias habilidades; os percentuais não precisam somar 100%. Outros gráficos podem usar o total de anúncios, conforme a legenda.
-
-A análise dos dados exige relacionar competências e conhecimentos transferíveis. A ausência do nome de uma ferramenta nas referências públicas, por si só, não demonstra falta de preparo dos estudantes.
 
 #### Erros no processamento e uso de casos conhecidos
 

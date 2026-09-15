@@ -1,10 +1,10 @@
 ## Coleta manual
 
-O pesquisador executa os comandos na máquina local.
+O operador executa os comandos na máquina local.
 
 ```mermaid
 sequenceDiagram
-    actor P as Pesquisador
+    actor P as Operador
     participant M as main.py
     participant F as Portais
     participant I as import_csv.py

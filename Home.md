@@ -1,8 +1,6 @@
 # Mapeamento de Skills em Tecnologia no Brasil
 
-Projeto de dados de projeto de dados (projeto).
-
-O projeto coleta anúncios de vagas de entrada em tecnologia no Brasil e identifica as habilidades técnicas citadas nos textos. Os resultados descrevem a amostra observada. Eles apoiam a comparação com as referências públicas e os referências técnicas.
+O projeto coleta anúncios de vagas de entrada em tecnologia no Brasil e identifica as habilidades técnicas citadas nos textos. Os resultados descrevem a amostra observada.
 
 ## Resultado público
 
@@ -21,7 +19,7 @@ O diagrama mostra o sistema e os atores externos.
 ```mermaid
 %%{init: {"theme": "dark"}}%%
 flowchart LR
-    P["Operador<br>opera o pipeline local"] --> S
+    P["Operador<br>executa o pipeline local"] --> S
     C["cron-job.org<br>dispara 3x ao dia<br>todos os dias"] --> A
 
     subgraph G["GitHub"]
