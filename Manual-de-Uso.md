@@ -6,7 +6,7 @@ Para uma rodada completa de coleta, execute os passos abaixo na ordem.
 
 ```mermaid
 flowchart TD
-    A["1. Coleta<br><code>python main.py</code><br>(Gupy, LinkedIn, Vagas.com, Trampos, Solides, GeekHunter, InfoJobs, Abler, Recrutei)"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
+    A["1. Coleta<br><code>python main.py</code>"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
     B --> C["3. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
     C --> D["4. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
 ```
