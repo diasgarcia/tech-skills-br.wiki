@@ -57,11 +57,13 @@ Primeiro, divide os anúncios com aquela habilidade pelo total de anúncios de
 cada área, inclusive os sem habilidades. Depois, calcula a média dos percentuais.
 Todas as áreas têm o mesmo peso. Áreas sem menção entram com zero.
 
-O texto “Aparece em X de Y áreas” informa a cobertura: quantas áreas têm ao menos
-uma menção. Essa contagem não é o critério principal do ranking, pois várias
-habilidades podem aparecer em todas as áreas. Empates na média usam a quantidade
-de áreas com menção, depois o nome. O indicador não significa presença em todas
-as vagas nem mede toda a demanda do mercado.
+O texto “Presença média por área: X,X%” informa a média, com uma casa decimal.
+Não é o percentual da base inteira. A quantidade de áreas com ao menos uma
+menção fica na explicação ao passar o ponteiro e no notebook. Essa contagem não
+é o critério principal do ranking, pois várias habilidades podem aparecer em
+todas as áreas. Empates na média usam a quantidade de áreas com menção, depois
+o nome. O indicador não significa presença em todas as vagas nem mede toda a
+demanda do mercado.
 
 O notebook no Kaggle apresenta esse ranking em uma seção própria e mantém o
 ranking por total de citações. Os rankings podem ter líderes diferentes.
