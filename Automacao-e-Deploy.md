@@ -73,7 +73,9 @@ Os jobs que trabalham sobre o snapshot usam o grupo `vagas-snapshot-latest`. O d
 
 Antes do deploy, o workflow compara o snapshot do artefato com a release atual. Se a base mudou, ele ignora o artefato antigo.
 
-Os grupos não cancelam uma execução em andamento. A fila de jobs pendentes do GitHub não é uma fila durável e pode substituir um pendente. Também não bloqueia comandos locais. Não publique a base local enquanto uma rodada estiver trabalhando sobre a mesma release.
+O grupo do snapshot não cancela uma execução em andamento. Os três workflows que publicam o site compartilham o grupo do Pages. Nesse grupo, um novo deploy cancela o deploy anterior, sem cancelar a coleta, o enriquecimento ou a atualização do banco. O nome Deploy GitHub Pages e o ambiente github-pages permanecem os mesmos.
+
+A fila de jobs pendentes do GitHub não é uma fila durável e pode substituir um pendente. Também não bloqueia comandos locais. Não publique a base local enquanto uma rodada estiver trabalhando sobre a mesma release.
 
 ## Falhas e recuperação
 
