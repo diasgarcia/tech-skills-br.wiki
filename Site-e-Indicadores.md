@@ -6,7 +6,7 @@ O [site](https://diasgarcia.github.io/tech-skills-br/) mantém o mesmo conjunto 
 
 | Aba | Conteúdo |
 | --- | --- |
-| Visão Geral | Total de anúncios, empresas registradas e distribuições por área, região e modalidade. |
+| Visão Geral | Total de anúncios, empresas registradas, skill com maior presença e distribuições por área, região e modalidade. |
 | Ranking de Habilidades | Habilidades do vocabulário, contagens, grupos e percentuais. |
 | Explorador por Área | Habilidades registradas na área selecionada. |
 | Explorador de Vagas | Anúncios publicados nos últimos 30 dias, busca e filtro de modalidade. |
@@ -49,6 +49,22 @@ Uma vaga pode citar várias habilidades. Por isso os percentuais de habilidades 
 A API de tecnologias fornece percentuais tanto sobre a base total quanto sobre vagas com habilidades. O ranking do site usa a segunda base.
 
 O total de empresas é uma contagem de nomes registrados. Pode incluir intermediários, nomes confidenciais e variações que a normalização não resolveu. Não é uma confirmação de empregadores únicos.
+
+## Skill com maior presença
+
+O quadrinho usa a média da presença percentual da habilidade nas áreas da base.
+Primeiro, divide os anúncios com aquela habilidade pelo total de anúncios de
+cada área, inclusive os sem habilidades. Depois, calcula a média dos percentuais.
+Todas as áreas têm o mesmo peso. Áreas sem menção entram com zero.
+
+O texto “Aparece em X de Y áreas” informa a cobertura: quantas áreas têm ao menos
+uma menção. Essa contagem não é o critério principal do ranking, pois várias
+habilidades podem aparecer em todas as áreas. Empates na média usam a quantidade
+de áreas com menção, depois o nome. O indicador não significa presença em todas
+as vagas nem mede toda a demanda do mercado.
+
+O notebook no Kaggle apresenta esse ranking em uma seção própria e mantém o
+ranking por total de citações. Os rankings podem ter líderes diferentes.
 
 ## Atualização e frescor
 
