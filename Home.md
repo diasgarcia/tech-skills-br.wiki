@@ -14,16 +14,42 @@ A coleta usa dez fontes: LinkedIn, Gupy, Sólides, InfoJobs, Vagas.com, GeekHunt
 
 O site é estático. Não há servidor de aplicação. Os arquivos JSON são publicados no GitHub Pages.
 
-## Fluxo do projeto
+## Diagrama de contexto
+
+O diagrama mostra o sistema e os atores externos.
 
 ```mermaid
+%%{init: {"theme": "dark"}}%%
 flowchart LR
-    C["cron-job.org<br>3 disparos por dia"] --> A["GitHub Actions"]
-    P["Dez portais"] --> A
-    A --> R["Release latest<br>SQLite + CSV + manifesto"]
+    P["Operador<br>executa o pipeline local"] --> S
+    C["cron-job.org<br>dispara 3x ao dia<br>todos os dias"] --> A
+
+    subgraph G["GitHub"]
+        A["GitHub Actions<br>workflow de coleta"]
+        R["Release latest<br>vagas.db<br>estado operacional"]
+        W["GitHub Pages<br>dashboard + JSON"]
+    end
+
+    S["Scraper local<br>main.py + scripts"] --> J["Portais de vagas"]
+    A --> J
+    A --> R
     R --> A
-    A --> W["GitHub Pages<br>site, JSON e SVG"]
-    A --> K["Kaggle<br>Parquet e notebook"]
+    A --> W
+    A --> K["Kaggle<br>dataset tech-skills-br<br>snapshots em Parquet"]
+    W --> U["Consumidores da API<br>Postman, Python, Power BI"]
+    K --> Q["Consumidores do dataset<br>Notebooks, Data Explorer"]
+    S --> G
+
+    style P fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style S fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style R fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style W fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style K fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style U fill:#d0d7de,stroke:#8c959f,color:#24292f
+    style Q fill:#d0d7de,stroke:#8c959f,color:#24292f
 ```
 
 A release guarda o estado operacional. O Git guarda código, regras e documentação. O relatório e os gráficos do README são atualizados na terceira rodada ou em uma coleta manual. A API e o site recebem os dados em cada rodada publicada. O notebook automático roda na terceira rodada, quando o dataset está confirmado.
