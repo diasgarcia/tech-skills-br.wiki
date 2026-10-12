@@ -1,59 +1,97 @@
-## Agendamento
+# Automação e deploy
 
-O cron-job.org chama a API de dispatch do GitHub três vezes ao dia, todos os dias (incluindo fins de semana): 09:16, 14:16 e 19:16 (horário de Brasília).
+## Disparos
 
-Cada job do cron-job.org envia `inputs` no corpo do dispatch (`origem: cron` e `rodada: 1/2/3`), o que torna o rótulo do commit infalível — o horário do runner atrasa na fila e não serve como fonte da verdade. O botão manual usa `origem: manual`. Dispatches antigos sem inputs caem no fallback do relógio.
+O cron-job.org dispara a coleta às 09:16, 14:16 e 19:16, no horário de Brasília, todos os dias. O workflow não usa o agendador nativo do GitHub.
 
-O workflow não usa crons nativos do GitHub. O agendador do GitHub atrasava e derrubava as runs.
+O dispatch informa `origem=cron` e `rodada=1`, `2` ou `3`. Só essa combinação identifica uma rodada automática. `origem=manual`, rodada vazia ou rodada inválida usa o fluxo manual. Não há classificação pelo horário de início do runner.
 
-## Estado operacional
+O input `fontes` aceita nomes separados por espaço. Vazio significa todas as fontes padrão.
 
-A base vive fora do git. O arquivo `data/vagas.db` fica como asset da release `latest` no GitHub.
+## O que atualiza em cada rodada
 
-Cada rodada baixa o asset no início. Ela sobe o novo banco no fim. O asset é sempre o estado mais novo.
+| Saída | Rodadas 1 e 2 | Rodada 3 | Coleta manual |
+| --- | --- | --- | --- |
+| Release com banco, CSV e manifesto | Sim, após validação | Sim, após validação | Sim, após validação |
+| Dataset no Kaggle | Se os dados mudaram | Se os dados mudaram | Se os dados mudaram |
+| JSON e dados do site | Sim | Sim | Sim |
+| Relatório Markdown e gráficos do README | Não | Sim | Sim |
+| Notebook automático no Kaggle | Não | Se o dataset estiver confirmado | Não |
 
-O git não guarda dados. O git guarda só código, regras e documentação.
+O notebook também pode ser publicado pelo workflow manual **Publicar Notebook de Analise no Kaggle**. A coleta manual atualiza relatório e gráficos, mas não dispara esse notebook.
 
-## Commit de dados
+## Coleta e consolidação
 
-O bot commita só o relatório consolidado em texto (`.md`), na rodada das 09:16 e em rodadas manuais. Os gráficos e os JSON não entram no git.
-
-O corpo do commit traz um resumo gerado por `scripts/resumo_commit.py`: coleta (brutas/elegíveis), importação (novas/atualizadas), base (total por fonte), enriquecidas e pendentes por fonte.
-
-## Workflow
-
-`daily_scraper.yml` executa:
+`daily_scraper.yml` executa este fluxo:
 
 ```mermaid
 flowchart TD
-    A["Coleta paralela das fontes<br>--no-enrich, delays por fonte"] --> B["Baixa vagas.db do release latest"]
-    B --> C["Importa os CSVs da rodada"]
-    C --> D["Enriquecimento<br>outras fontes, depois LinkedIn"]
-    D --> E["Reclassifica áreas"]
-    E --> F["Sobe o vagas.db novo no release"]
-    F --> G["Relatório e JSON"]
-    G --> H["Kaggle: nova versão<br>se algo mudou"]
-    G --> I["Commit do relatório .md<br>rodada das 09:16 e manuais"]
-    G --> J["Deploy interno no Pages"]
+    A["Coleta paralela<br>--no-enrich e controle de qualidade"] --> B["Baixa snapshot validado"]
+    B --> C["Confere histórico e importa CSVs"]
+    C --> D["Enriquece pendentes e reclassifica áreas"]
+    D --> E["Registra a rodada e publica a release"]
+    E --> F["Exporta JSON e replica no Kaggle"]
+    F --> G["Relatório e SVG<br>rodada 3 ou manual"]
+    F --> N["Notebook<br>somente cron, rodada 3<br>e dataset confirmado"]
+    G --> H["Commit do relatório, quando previsto"]
+    H --> I["Monta artefato do Pages"]
+    I --> J["Confere snapshot e publica site"]
 ```
 
-O input `fontes` permite rodar só parte das fontes (vazio = todas). Útil em testes e auditorias.
+A reextração global de habilidades não faz parte da rotina diária. Importação e enriquecimento atualizam as habilidades das vagas processadas. Uma alteração na taxonomia pode exigir uma manutenção global explícita.
 
-## Kaggle
+## Relatório e mensagem de commit
 
-O dataset `rafaeldiasgarcia/tech-skills-br` recebe uma versão por rodada. A nota registra a data, a rodada e a quantidade de vagas.
+O bot versiona o relatório em `docs/relatorios/`. Banco, CSV, JSON, Parquet e SVG gerados não entram no Git.
 
-O workflow pula a versão quando nada mudou. A base é exportada em Parquet.
+O corpo do commit e o Markdown destacam as vagas novas do dia. A contagem usa `created_at`, com o dia no horário de Brasília, e inclui os registros que ainda estão na base. Atualizar uma vaga antiga não conta como nova.
 
-## Deploy
+As contagens da última rodada aparecem separadas: vagas brutas, elegíveis, novas, atualizadas e resultados do enriquecimento. A data de publicação do anúncio não é a data de entrada no banco.
 
-- O `deploy_pages.yml` baixa o banco do release e gera os JSON na hora. Ele serve deploys manuais.
-- Nas coletas automatizadas, o push do bot usa `GITHUB_TOKEN` e não dispara um novo workflow. O `daily_scraper.yml` faz o deploy do Pages direto.
-- O artefato do Pages é montado pelo workflow: `.github/web/index.html` vira a raiz do site e os JSON de `api/web/` vão para `api/`.
+## Gráficos do README
 
-## Conflito de dados
+Os SVG ficam no Pages, em `assets/`. Eles não se acumulam no histórico do Git.
 
-Se dois pushes concorrem na main, o bot faz rebase.
+- **Vagas e habilidades em 30 dias:** agrupa pela data de publicação do anúncio. As barras contam anúncios. A linha conta habilidades distintas registradas nas vagas de cada dia. Não é uma contagem de chamadas ou de vínculos inseridos naquele dia.
+- **Mapa de calor:** mostra as dez áreas com mais anúncios e as dez habilidades mais citadas na base. A ordem muda com os dados. Cada célula divide os anúncios da área com a habilidade pelo total de anúncios daquela área. Zero aparece como `0,0%`.
 
-- O commit do bot tem os dados mais novos. Eles vêm do banco da própria run.
-- Em conflito, o bot refaz o commit por cima da main atual, com os dados do bot.
+Esses gráficos são recalculados com a base atual. Enriquecer uma descrição pode mudar um dia antigo do gráfico. Rodadas 1 e 2 preservam os SVG já publicados.
+
+Para regenerar os gráficos sem coletar, execute **Deploy GitHub Pages** com `atualizar_graficos=true`. Um deploy comum preserva os gráficos.
+
+## Site estático
+
+`deploy_pages.yml` publica alterações de frontend e também permite dispatch manual. Ele baixa a release, exporta os JSON e monta `_site/`.
+
+`.github/web/index.html`, CSS e JavaScript vão para a raiz. Os JSON de `api/web/` vão para `api/`. O Pages serve esses arquivos; não executa Python.
+
+O push do bot usa `GITHUB_TOKEN` e não dispara outro workflow de push. Por isso a coleta diária faz sua própria publicação no Pages.
+
+## Concorrência
+
+Os jobs que trabalham sobre o snapshot usam o grupo `vagas-snapshot-latest`. O deploy do Pages usa `vagas-pages-deploy`, separado. Assim, um deploy demorado não mantém a trava da coleta.
+
+Antes do deploy, o workflow compara o snapshot do artefato com a release atual. Se a base mudou, ele ignora o artefato antigo.
+
+Os grupos não cancelam uma execução em andamento. A fila de jobs pendentes do GitHub não é uma fila durável e pode substituir um pendente. Também não bloqueia comandos locais. Não publique a base local enquanto uma rodada estiver trabalhando sobre a mesma release.
+
+## Falhas e recuperação
+
+O snapshot reúne `vagas.db`, `vagas.csv` e `snapshot.json`, com hashes da mesma cópia consistente. O download valida esses arquivos. A publicação confere a origem remota para evitar sobrescrever uma base que mudou.
+
+Uma fonte com erro pode permitir a publicação parcial das fontes saudáveis. O histórico anterior é preservado. A rodada não renova o frescor global de uma coleta completa. Após as entregas, um job final marca falha se houve erro de fonte. Isso não desfaz os dados já publicados.
+
+Fonte zerada sem erro registrado e outros alertas altos ainda podem impedir a publicação. Consulte o resumo do Actions e `collection_metrics.json`; o estado vermelho, sozinho, não diz quais entregas concluíram.
+
+A release é publicada antes do Kaggle. Falha de confirmação no Kaggle gera aviso e não desfaz a release. Use **Publicar Snapshot no Kaggle** para repetir só essa entrega. A confirmação verifica os bytes do Parquet em uma versão identificada.
+
+Artefatos de recuperação ficam disponíveis por sete dias nos workflows que os preservam. Localmente, mantenha `data/snapshots/<hash>/` quando houver falha de publicação.
+
+O upload de vários assets não é atômico. Se ele for interrompido, pare os escritores e confira os hashes antes de restaurar o mesmo snapshot. Não publique uma cópia antiga sobre uma release mais nova.
+
+## Outros workflows
+
+- **CI:** lint e testes com Python 3.12; Node.js para os testes da interface.
+- **Enriquecimento Manual de Vagas:** revisa pendências, publica a release e o Pages. Não coleta novas listagens nem publica o dataset no Kaggle.
+- **Publicar Snapshot no Kaggle:** baixa a release validada e repete a réplica.
+- **Publicar Notebook de Analise no Kaggle:** envia o código e verifica o resultado da execução no Kaggle.

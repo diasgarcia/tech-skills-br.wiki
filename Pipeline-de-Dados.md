@@ -1,103 +1,103 @@
-## Coleta manual
+# Pipeline de dados
 
-O operador executa os comandos na máquina local.
+## Coleta local
+
+`main.py` consulta os portais e grava as saídas em `output/`. Ele não importa a rodada no SQLite nem publica a base.
+
+```mermaid
+flowchart TD
+    A["Portais selecionados"] --> B["Normaliza os registros"]
+    B --> C["Filtra senioridade"]
+    C --> D["Deduplica a rodada"]
+    D --> E["Filtra relevância tecnológica"]
+    E --> F["Enriquece LinkedIn, se habilitado"]
+    F --> G["Classifica área e extrai habilidades"]
+    G --> H["Define modalidade, polo e região"]
+    H --> I["Valida qualidade e grava CSVs,<br>relatório e métricas"]
+```
+
+Os coletores que precisam do detalhe para formar a vaga continuam fazendo essas chamadas com `--no-enrich`. Essa opção desativa apenas o enriquecimento do LinkedIn durante a coleta.
+
+Abler e Recrutei usam checkpoints para preservar progresso. O checkpoint só é confirmado quando seus registros completos foram recebidos pelo pipeline. Um arquivo inválido não deve ser apagado para esconder a falha.
+
+## Consolidação local
+
+A base de trabalho vem da release, não de `git pull`. Preserve alterações locais antes de baixar um snapshot.
 
 ```mermaid
 sequenceDiagram
-    actor P as Operador
-    participant M as main.py
+    actor O as Operador
+    participant R as Release latest
+    participant C as main.py
     participant F as Portais
     participant I as import_csv.py
-    participant B as data/vagas.db
-    participant E as export_seed.py
-    participant R as report_db.py
-    participant G as GitHub (main)
-
-    P->>M: python main.py
-    M->>F: busca pelos termos do projeto
-    F-->>M: vagas (CSV em output/)
-    P->>I: python scripts/import_csv.py
-    I->>B: UPSERT das vagas e tecnologias
-    P->>E: python scripts/export_seed.py
-    E->>B: consulta
-    B-->>E: vagas consolidadas
-    E->>E: grava seed/vagas.csv
-    P->>R: python scripts/report_db.py
-    R->>B: consulta
-    R->>R: relatório MD e gráficos PNG
-    P->>G: commit e push (seed, docs, api/web)
-    G-->>P: GitHub atualizado
+    participant B as SQLite local
+    participant E as Enriquecimento
+    O->>R: baixa e valida o snapshot
+    R-->>B: banco existente
+    O->>C: inicia coleta
+    C->>F: consulta as fontes selecionadas
+    F-->>C: anúncios públicos
+    C-->>O: CSVs e métricas em output
+    O->>I: importa o CSV da rodada
+    I->>B: insere ou atualiza por fonte e ID
+    O->>E: revisa descrições pendentes
+    E->>B: salva campos e habilidades
+    O->>B: reclassifica áreas pendentes
 ```
 
-## Coleta diária automatizada
+A importação aplica o recorte de data e o filtro de relevância. A deduplicação entre fontes pertence à rodada de coleta; importar o CSV não equivale a uma varredura global de duplicatas do histórico.
 
-O cron-job.org dispara o workflow três vezes ao dia, todos os dias (incluindo fins de semana): 09:16, 14:16 e 19:16 (horário de Brasília).
+## Proteções de atualização
+
+- A identidade persistente é `(source, external_id)`. Uma atualização não troca o ID interno.
+- Texto vazio ou truncado não deve substituir uma descrição válida maior já salva.
+- As habilidades são extraídas do título e da descrição que ficaram salvos, não de um resumo descartado.
+- Campos e vínculos do enriquecimento são atualizados na mesma transação por vaga. Uma falha desfaz essa atualização.
+- O campo oficial de modalidade tem prioridade sobre inferências. O banco registra essa origem em `workplace_declared`.
+- `enrich_encerrada` indica tentativa resolvida. Não indica que a vaga deixou de aceitar candidaturas.
+- Falhas temporárias ficam pendentes para nova tentativa. Motivos e contadores aparecem no diagnóstico.
+- Regras de qualidade podem impedir a publicação ou identificar uma rodada parcial. Elas não medem a precisão da classificação.
+
+## Publicação automática
 
 ```mermaid
 sequenceDiagram
     participant C as cron-job.org
-    participant W as GitHub Actions (daily_scraper)
-    participant R as Release latest (vagas.db)
+    participant A as Actions
     participant F as Portais
-    participant E as Scripts de enriquecimento
+    participant R as Release latest
     participant K as Kaggle
-    participant G as GitHub (main)
-    participant P as GitHub Pages
-
-    C->>W: dispatch (3x ao dia, todos os dias)
-    W->>R: baixa vagas.db
-    W->>F: coleta paralela com --no-enrich
-    F-->>W: CSVs da rodada
-    W->>W: import_csv: rodada
-    W->>E: enrich_outras_fontes (Vagas, Trampos, Gupy, GeekHunter, InfoJobs)
-    W->>E: enrich_descriptions (LinkedIn)
-    W->>W: reclassify_areas
-    W->>R: sobe vagas.db novo
-    W->>W: export_seed + report_db + export_pages_data
-    W->>K: versao nova (se algo mudou)
-    W->>G: commit so do relatorio .md
-    W->>P: upload-pages-artifact + deploy-pages
-    P-->>W: dashboard atualizado
+    participant P as Pages
+    C->>A: dispatch com origem e rodada
+    A->>F: coleta com controle de qualidade
+    F-->>A: CSVs e métricas
+    A->>R: baixa snapshot e valida histórico
+    A->>A: importa, enriquece e reclassifica
+    A->>R: publica DB, CSV e manifesto
+    A->>K: replica Parquet se os dados mudaram
+    opt Rodada 3 ou coleta manual
+        A->>A: relatório, commit e gráficos
+    end
+    opt Cron, rodada 3 e Kaggle confirmado
+        A->>K: envia e executa notebook
+    end
+    A->>P: publica artefato se o snapshot ainda é atual
 ```
 
-## Jornada de uma vaga
+Cada entrega tem sua confirmação. Uma falha posterior não desfaz uma release já publicada. Consulte [Automação e Deploy](Automacao-e-Deploy) antes de repetir uma rodada ou recuperar arquivos.
 
-O diagrama mostra o que acontece com cada vaga, do portal até a base.
+## Manutenção após mudar regras
 
-```mermaid
-%%{init: {"theme": "dark"}}%%
-flowchart TB
-    A["1. Portais<br>coletam a vaga"] --> B["2. Vaga bruta<br>título, empresa, local e data"]
-    B --> C{"3. Modalidade?<br>remoto / híbrido / presencial"}
-    C --> D{"4. Senioridade?<br>nível de entrada"}
-    D -- "pleno/sênior" --> X1["Descarta"]
-    D -- "júnior, estágio,<br>trainee, aprendiz" --> E{"5. Área tech?<br>portão de relevância"}
-    E -- "não-tech" --> X2["Descarta"]
-    E -- "tech" --> F["6. Área<br>classificador com pesos"]
-    F --> G["7. Skills<br>título + descrição<br>vocabulário (200+)"]
-    G --> H["8. Dedupe<br>URL, título e empresa"]
-    H --> I["9. Import<br>corte 2026, UPSERT,<br>id estável (db_id)"]
-    I --> J["10. Base<br>seed/vagas.csv + API JSON"]
+Uma mudança no YAML não altera, sozinha, todo o histórico. Use o comando adequado à regra alterada:
 
-    style X1 fill:#8b0000,stroke:#8c959f,color:#fff
-    style X2 fill:#8b0000,stroke:#8c959f,color:#fff
-    style A fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style B fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style C fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style D fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style E fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style F fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style G fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style H fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style I fill:#d0d7de,stroke:#8c959f,color:#24292f
-    style J fill:#d0d7de,stroke:#8c959f,color:#24292f
-```
+| Regra alterada | Manutenção local |
+| --- | --- |
+| Habilidades, aliases ou contextos | `reextract_all_skills.py`; primeiro avalie com `--dry-run`. |
+| Áreas técnicas | `reclassify_areas.py --todas`. |
+| Modalidade do LinkedIn | `reclassify_workplaces.py`. |
+| Exclusão de vagas não-tech ou identidade | Audite os registros antes de remover ou unir. Não recrie a base como atalho. |
 
-## Regras do fluxo
+Esses comandos não fazem nova coleta de listagem. Faça backup e confira as diferenças antes de publicar. A reextração global sincroniza os vínculos em uma única transação; ela não apaga tudo e grava parcialmente.
 
-- O enriquecimento marca a vaga como resolvida (`enrich_encerrada = 1`) quando a descrição foi salva com sucesso ou quando a fonte responde 404 (anúncio encerrado). 429 não marca: a vaga fica pendente para a próxima rodada.
-- A descrição salva nunca é apagada por uma linha sem descrição — e snippet novo (card do portal, < 500 chars) também não regride uma descrição já enriquecida.
-- A área boa nunca é rebaixada por uma linha sem descrição.
-- O enriquecimento para o lote de uma fonte no primeiro 429 (ban/rate limit daquele domínio) e passa para a próxima; as fontes têm limites independentes.
-- O id do banco sobrevive entre runs pela coluna `db_id` do seed: o import restaura o id na criação da vaga e a atualização nunca troca.
-- O push do bot não dispara workflows. Por isso o deploy roda dentro do mesmo workflow.
+Os comandos estão no [Manual de Uso](Manual-de-Uso).

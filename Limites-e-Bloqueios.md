@@ -1,23 +1,50 @@
-## Limites e Bloqueios
+# Limites e bloqueios
 
-Medição inicial feita em 05/09/2026. A política incremental foi revista em 23/09/2026. Uma sonda local testou cada fonte. O objetivo foi achar valores seguros para a coleta diária. Os valores abaixo são o piso seguro. O teto exato não foi medido. Nada bloqueou até onde testamos, exceto onde indicado.
+Os portais podem limitar consultas, mudar o formato das respostas ou ficar indisponíveis. Um intervalo que funcionou antes não garante acesso hoje.
 
-| Fonte | Coleta | Enriquecimento |
-|---|---|---|
-| LinkedIn | 1.0s por request. A 0.5s a API segura as respostas. A coleta usa uma janela móvel de 24 horas. O teto de ~1.000 vagas por termo continua como proteção. | 60 requests seguidos sem bloqueio. |
-| InfoJobs | 2.0s. A coleta usa a janela nativa dos últimos 3 dias. 1.0s também funcionou em 75 requests. | 2.0s. Nunca estressado. |
-| Vagas.com | 2.0s. A listagem funciona bem. | O detalhe permite ~16-20 requests por IP por dia. Depois o IP fica banido por ~24h. Espaçar os requests não ajuda. É limite de volume, não de ritmo. |
-| Solides | 2.0s. A API é lenta e espaça as chamadas sozinha. | Não precisa. A descrição já vem na listagem. |
-| Gupy | 1.0s. 0.5s também funcionou. | Não precisa. Só as truncadas legadas. |
-| Trampos | 1.0s. | Sem pendentes. |
-| GeekHunter | 1.0s. 0.5s também funcionou. | Detalhe nunca estressado. |
-| Abler | 1.0s. 0.5s também funcionou. | Não precisa. A descrição já vem na listagem. |
-| Recrutei | 1.0s. 0.5s também funcionou. | Não precisa. A descrição já vem na listagem. |
+## Configuração atual
 
-### Pontos importantes
+Os intervalos padrão ficam em `DELAYS_PADRAO`, em `scraper/config.py`. Eles valem por fonte. As fontes rodam em paralelo, com sessões separadas.
 
-- LinkedIn: 1.0s é o ponto doce. Menos que isso não acelera. Sem o filtro de 24 horas, a fonte pode fazer mais de 4.500 requests e ultrapassar o limite da automação.
-- Vagas.com: o único ban real do projeto. O ban dura ~24h e não aumenta com novas tentativas.
-- InfoJobs: o filtro `Antiguedad=2` cobre os últimos 3 dias e reduz a paginação. O bloqueio suave já foi visto. Não se repetiu na medição. 2.0s na produção é seguro.
-- Solides: os erros 500 de setembro eram um endpoint renomeado. Já corrigido.
-- Os coletores param no primeiro bloqueio. A fila continua na próxima rodada.
+| Fonte | Intervalo entre chamadas | Recorte diário |
+| --- | --- | --- |
+| LinkedIn | 1,0 s | Últimas 24 horas; teto de 100 páginas por termo. |
+| InfoJobs | 2,0 s | Últimos três dias. |
+| Vagas.com | 2,0 s | Busca por termos. |
+| Sólides | 2,0 s | Filtros nativos de área e nível. |
+| Gupy | 1,0 s | Busca por termos. |
+| trampos.co | 1,0 s | Listagem geral. |
+| GeekHunter | 1,0 s | Listagem de vagas. |
+| Abler | 1,0 s | Sitemap das últimas 24 horas. |
+| Recrutei | 1,0 s | Sitemap das últimas 24 horas. |
+| Jobbol | 1,5 s | Últimos três dias, com corte local antes do detalhe. |
+
+`--source-delay FONTE SEGUNDOS` altera uma fonte. `--delay` é o fallback para fontes fora da matriz; não altera todos os intervalos da tabela.
+
+O filtro de data reduz a paginação, mas não garante duração fixa. Um termo pode ter muitas páginas. Tentativas, tempo de resposta e enriquecimento também afetam o tempo total.
+
+## Tentativas e interrupções
+
+GET tem tentativas limitadas para erros de conexão e HTTP 429, 500, 502, 503 e 504. Há espera entre tentativas. POST não é repetido automaticamente.
+
+No enriquecimento, um bloqueio pode interromper o lote daquela fonte. Os motivos aparecem no diagnóstico. Vagas não resolvidas podem ser revistas em outra rodada, conforme os critérios de seleção.
+
+Uma resposta 200 pode conter uma página vazia, um bloqueio ou uma estrutura diferente da esperada. Isso não deve ser interpretado automaticamente como ausência de vagas. Falhas de contrato precisam ser registradas.
+
+## Observações históricas
+
+Uma medição local em 05/09/2026 testou intervalos e volumes limitados. Ela não mediu o teto dos portais e não representa uma autorização ou garantia de acesso.
+
+- No LinkedIn, 0,5 s não acelerou a coleta naquela medição. A fonte também já teve respostas lentas. A janela de 24 horas foi adotada em 23/09 para reduzir consultas antigas.
+- No InfoJobs, houve bloqueio suave mesmo com resposta HTTP 200. O recorte nativo de três dias reduz páginas desnecessárias.
+- No Vagas.com, foram observadas restrições após cerca de 16 a 20 consultas de detalhe no mesmo IP. A duração e o volume variam; não são limites oficiais.
+- Mudanças de endpoint já causaram erros no Sólides. Diminuir o intervalo não corrige uma mudança de API.
+- A Jobbol foi integrada depois dessa medição. Seu intervalo é configuração atual, não resultado daquele teste.
+
+## Como investigar
+
+Confira o resumo da fonte, códigos HTTP, motivos de pendência e `output/collection_metrics.json`. Compare o perfil de coleta: uma janela ou um filtro novo pode mudar o volume sem representar falha.
+
+A rodada parcial pode preservar os dados coletados e ainda terminar com erro para sinalizar a fonte que falhou. Os detalhes da publicação e da recuperação estão em [Automação e Deploy](Automacao-e-Deploy).
+
+Não trate um teste sem bloqueio como prova de que uma coleta maior será aceita.

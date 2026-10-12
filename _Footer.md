@@ -1,3 +1,3 @@
-Dados públicos sobre vagas de entrada em tecnologia no Brasil.
+Dados de anúncios de entrada em tecnologia no Brasil. Os resultados representam a amostra coletada.
 
-Repositório: [diasgarcia/tech-skills-br](https://github.com/diasgarcia/tech-skills-br)
+[Repositório](https://github.com/diasgarcia/tech-skills-br) · [Site](https://diasgarcia.github.io/tech-skills-br/) · [Dataset](https://www.kaggle.com/datasets/rafaeldiasgarcia/tech-skills-br)

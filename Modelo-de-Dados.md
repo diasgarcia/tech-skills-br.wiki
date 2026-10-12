@@ -1,4 +1,8 @@
-## Diagrama Entidade-Relacionamento
+# Modelo de dados
+
+O SQLite tem três tabelas principais e uma tabela de histórico operacional. A release guarda o banco completo. As exportações públicas não incluem todos os campos internos.
+
+## Tabelas principais
 
 ```mermaid
 erDiagram
@@ -12,12 +16,17 @@ erDiagram
         string seniority
         string location
         string workplace_type
+        boolean workplace_declared
         date published_date
         string url
         string description
         string regiao
         string polo
         boolean enrich_encerrada
+        string enrichment_status
+        string enrichment_reason
+        datetime enrichment_attempted_at
+        string advertisement_status
         float area_score
         string area_matches
         string search_term
@@ -34,254 +43,135 @@ erDiagram
         int tecnologia_id PK, FK
     }
     VAGAS ||--o{ VAGA_TECNOLOGIA : "tem"
-    TECNOLOGIAS ||--o{ VAGA_TECNOLOGIA : "é citada em"
+    TECNOLOGIAS ||--o{ VAGA_TECNOLOGIA : "aparece em"
 ```
 
-Regras:
+Os tipos no diagrama expressam o significado dos campos. O SQLite armazena datas como texto e booleanos como 0 ou 1. Os modelos do SQLAlchemy fazem a conversão.
 
-- `(source, external_id)` é UNIQUE. É a identidade real da vaga.
-- O `id` inteiro é gerado pelo banco e **persistido no seed** pela coluna `db_id`: o runner do CI recria o banco do zero a cada run e, sem isso, os ids mudariam para quase todas as vagas a cada coleta. O import restaura o `db_id` na criação; atualização nunca troca id.
-- `vaga_tecnologia` é N:N. Ela liga vagas a tecnologias.
-- `enrich_encerrada` marca o caso resolvido: busca de descrição **com sucesso** (mesmo que a postagem real do portal seja curta) ou **404** na fonte. A vaga não é buscada de novo; em 404, a descrição atual fica como está. **429 não marca** — a vaga permanece pendente e é tentada na próxima rodada.
+### Identidades e vínculos
 
-## Diagrama de Classes
+- `vagas.id` é o identificador inteiro interno.
+- `(source, external_id)` é único e identifica o anúncio na fonte.
+- `external_id` é texto. Algumas fontes usam números; outras usam UUIDs ou códigos. Ele não deve ser convertido globalmente para inteiro.
+- `tecnologias.nome` é único e guarda o nome canônico.
+- `vaga_tecnologia` relaciona vagas e habilidades. Sua chave composta impede repetir a mesma habilidade na mesma vaga.
+- As chaves estrangeiras são habilitadas nas conexões do projeto.
 
-O diagrama completo é grande. Por isso ele está dividido em três partes.
+O banco viaja entre rodadas como asset da release. Os IDs não são recriados a cada execução. O CSV de compatibilidade também inclui `db_id`, mas não substitui o backup completo do SQLite.
 
-### Parte 1: Coletores e modelo de vaga
+## Modalidade declarada
+
+`workplace_type` guarda Presencial, Remoto, Híbrido ou Não informado. `workplace_declared` registra se há um campo oficial reconhecido ou uma correção conferida no portal.
+
+Uma modalidade inferida do texto não equivale ao rótulo oficial. No LinkedIn, essa distinção permite preservar o campo declarado ao reavaliar o histórico.
+
+## Enriquecimento e disponibilidade
+
+`enrich_encerrada` é um campo legado. Verdadeiro significa que a tentativa foi resolvida por sucesso ou indisponibilidade do anúncio. **Não significa que a vaga deixou de aceitar candidaturas.**
+
+| Campo interno | Significado |
+| --- | --- |
+| `enrichment_status` | Situação da tentativa: pending, legacy_resolved, succeeded, unavailable ou failed. |
+| `enrichment_reason` | Motivo registrado na tentativa. |
+| `enrichment_attempted_at` | Data e hora da tentativa registrada. |
+| `advertisement_status` | Disponibilidade da página de detalhe: unknown, available ou unavailable. |
+
+Registros antigos resolvidos podem receber `legacy_resolved`. A migração não inventa motivo ou data de tentativa.
+
+Falha temporária não altera a última disponibilidade conhecida. A página disponível pode mostrar um anúncio que já não aceita candidaturas. Os estados internos não comprovam essa condição.
+
+A seleção de pendências também usa o campo legado e critérios por fonte. Ela não corresponde apenas a filtrar `enrichment_status = 'pending'`.
+
+## Histórico de coleta
+
+`coleta_execucoes` mantém uma linha por execução registrada. Ela guarda `run_key`, `coletada_em`, `status`, `escopo_completo`, contagens de vagas brutas, elegíveis e requisições, além dos resumos de fontes e alertas em JSON.
+
+O histórico permite comparar volumes e informar o frescor. Uma correção manual na base não deve ser registrada como coleta completa. Uma rodada parcial não renova o frescor global de uma coleta completa.
+
+`created_at` e `updated_at` pertencem à vaga. Não substituem o histórico de execuções. O resumo diário conta entradas por `created_at`, com conversão para o dia de Brasília.
+
+## Migrações
+
+`api/migrations.py` controla a versão interna com `PRAGMA user_version`. Importação e manutenção aplicam as migrações necessárias. Um esquema desconhecido deve ser recusado, não recriado silenciosamente.
+
+Faça backup e valide a primeira migração em uma cópia. Não use `--recriar` para atualizar o esquema da base de trabalho.
+
+## Formatos publicados
+
+### Release latest
+
+A release reúne:
+
+- `vagas.db`: banco completo, incluindo estados internos e histórico.
+- `vagas.csv`: exportação de compatibilidade.
+- `snapshot.json`: identificador, origem e hashes dos arquivos.
+
+Os arquivos vêm da mesma cópia consistente. Um CSV não recupera todos os estados operacionais do banco.
+
+### Kaggle
+
+O dataset publica apenas **vagas.parquet**, com uma linha por anúncio e 16 colunas.
+
+| Colunas | Tipo no Parquet |
+| --- | --- |
+| source, area, seniority, workplace_type, regiao | Texto com codificação de categorias. |
+| external_id, title, company, skills, location, polo, description, url, search_term | Texto. |
+| published_date | Data (`date32`). |
+| enrich_encerrada | Booleano. |
+
+`skills` é texto, com nomes separados por `; `. Não é uma lista aninhada. Sem vínculos, o valor pode ser nulo. Para contar habilidades individualmente, o notebook separa os nomes e expande os registros apenas durante a análise.
+
+Categorias preservam os rótulos e comprimem valores repetidos. Não são um ENUM rígido. Os campos internos, o ID do SQLite e as tabelas normalizadas não são publicados nesse Parquet.
+
+### API JSON estática
+
+A API publica resumo, áreas, tecnologias e vagas. Em `vagas.json`, `tecnologias` é uma lista de nomes. A data de publicação usa `DD/MM/AAAA` ou nulo.
+
+O JSON de vagas inclui metadados e link de origem. Não inclui a descrição completa nem os estados internos do enriquecimento.
+
+## Classes e responsabilidades
 
 ```mermaid
 classDiagram
     class JobSource {
         <<abstract>>
-        +name = "base"
-        +label = "Base"
-        +session
-        +settings
-        +stats
-        +fetch(terms)
-        +fetch_term(term)
+        fetch(terms)
+        fetch_term(term)
     }
-    class GupySource {
-        +name = "gupy"
-        +label = "Gupy (portal.gupy.io)"
-        +fetch_term(term)
-        +_parse(raw, term)
-    }
-    class LinkedInSource {
-        +name = "linkedin"
-        +label = "LinkedIn Jobs"
-        +fetch_term(term)
-        +_parse_page(html, term)
-        +_parse_card(card, term)
-        +_fetch_description(id)
-        +_modalidade(location)
-        +_text(node)
-    }
-    class VagasComSource {
-        +name = "vagas"
-        +label = "Vagas.com.br"
-        +fetch_term(term)
-        +_parse_page(html, term)
-        +_workplace(location)
-        +_text(node)
-    }
-    class TramposSource {
-        +name = "trampos"
-        +label = "Trampos.co"
-        +fetch_term(term)
-        +_parse(raw, term)
-        +_url_da_vaga(raw)
-        +_modalidade(raw)
-        +_descricao(raw)
-    }
-    class SolidesSource {
-        +name = "solides"
-        +label = "Solides"
-        +fetch(terms)
-        +fetch_term(term)
-        +_parse(raw, term)
-    }
-    class GeekHunterSource {
-        +name = "geekhunter"
-        +label = "GeekHunter"
-        +fetch(terms)
-        +fetch_term(term)
-        +_parse_page(html, term)
-        +_parse_card(card, term)
-    }
-    class InfoJobsSource {
-        +name = "infojobs"
-        +label = "InfoJobs"
-        +fetch(terms)
-        +fetch_term(term)
-        +_parse_page(html, term)
-        +_parse_card(card, term)
-    }
-    class AblerSource {
-        +name = "abler"
-        +label = "Abler"
-        +fetch(terms)
-        +fetch_term(term)
-        +_coletar()
-        +_filtrar_sitemap(xml)
-        +_parse_page(html, url)
-    }
-    class RecruteiSource {
-        +name = "recrutei"
-        +label = "Recrutei"
-        +fetch(terms)
-        +fetch_term(term)
-        +_coletar_sitemap()
-        +_coletar_completa()
-        +_parse_page(html, url)
-    }
-    JobSource <|-- GupySource
-    JobSource <|-- LinkedInSource
-    JobSource <|-- VagasComSource
-    JobSource <|-- TramposSource
-    JobSource <|-- SolidesSource
-    JobSource <|-- GeekHunterSource
-    JobSource <|-- InfoJobsSource
-    JobSource <|-- AblerSource
-    JobSource <|-- RecruteiSource
-
-    class PoliteSession {
-        +delay_seconds
-        +timeout_seconds
-        +request_count
-        +last_status_code
-        +get(url)
-        +get_json(url)
-        +post(url)
-        +post_json(url)
-        +_wait_turn()
-        +close()
-    }
-    JobSource --> PoliteSession
-
     class Job {
-        +source
-        +external_id
-        +title
-        +company
-        +url
-        +description
-        +location
-        +workplace_type
-        +published_date
-        +search_term
-        +area
-        +area_score
-        +area_matches
-        +seniority
-        +skills
-        +regiao
-        +polo
-        +fingerprint
-        +source_key
-        +searchable_text()
-        +to_row()
+        source
+        external_id
+        title
+        description
+        workplace_declared
+        skills
+        source_key
+        to_row()
     }
-    JobSource --> Job : produz
-```
-
-### Parte 2: Classificadores e deduplicação
-
-```mermaid
-classDiagram
-    class AreaClassifier {
-        +title_boost
-        +min_score
-        +areas
-        +is_tech(title, description)
-        +classify(title, description)
-        +score_all(title, description)
+    class PoliteSession {
+        get(url)
+        get_json(url)
+        post(url)
+        close()
     }
-    class SkillExtractor {
-        +skills
-        +case_sensitive
-        +groups
-        +secoes_descarte
-        +extract(texts)
-        +from_file(path)
-    }
-    class GeoClassifier {
-        +polo_patterns
-        +ufs_map
-        +classify(location, workplace_type)
-    }
-    class Deduplicador {
-        <<modulo>>
-        deduplicate(jobs)
-        _identidade_empresa(nome)
-        _mesma_empresa(a, b)
-    }
-```
-
-### Parte 3: Banco e scripts
-
-`Vaga` e `Tecnologia` são modelos ORM do SQLAlchemy: no código elas têm só as colunas (atributos) e o `__repr__`. `vaga_tecnologia` não é uma classe, é uma tabela associativa.
-
-```mermaid
-classDiagram
     class Vaga {
-        +id
-        +source
-        +external_id
-        +title
-        +company
-        +area
-        +enrich_encerrada
-        +published_date
-        +created_at
-        +updated_at
-        +tecnologias
-        +__repr__()
+        id
+        source
+        external_id
+        tecnologias
     }
     class Tecnologia {
-        +id
-        +nome
-        +grupo
-        +vagas
-        +__repr__()
+        id
+        nome
+        grupo
+        vagas
     }
-    class vaga_tecnologia {
-        <<tabela>>
-        +vaga_id
-        +tecnologia_id
-    }
-    Vaga --> vaga_tecnologia
-    vaga_tecnologia --> Tecnologia
-
-    class ScriptImport {
-        <<modulo>>
-        CAMPOS_TEXTO
-        MIN_DATA_CORTE
-        importar(csv_path)
-        csv_mais_recente(dir)
-        main()
-    }
-    class ScriptExportSeed {
-        <<modulo>>
-        COLUNAS_EXPORTACAO
-        exportar_seed(db_path)
-        main()
-    }
-    class ScriptPages {
-        <<modulo>>
-        PAGES_API_DIR
-        export_all_pages_data()
-        main()
-    }
-    class ScriptReport {
-        <<modulo>>
-        generate_db_report(db_path)
-        main()
-    }
-    ScriptImport --> Vaga : grava
-    ScriptExportSeed --> Vaga : lê
-    ScriptPages --> Vaga : lê
-    ScriptReport --> Vaga : lê
+    JobSource --> PoliteSession : consulta
+    JobSource --> Job : produz
+    Vaga "*" -- "*" Tecnologia : vaga_tecnologia
 ```
+
+Os dez coletores implementam `JobSource`. `Job` é o objeto da coleta. `Vaga` e `Tecnologia` são modelos ORM da base consolidada. A tabela associativa não é uma classe de domínio.
+
+Consulte [Arquitetura](Arquitetura) para as responsabilidades dos classificadores, scripts e workflows.
 

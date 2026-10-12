@@ -1,0 +1,65 @@
+# Site e indicadores
+
+O [site](https://diasgarcia.github.io/tech-skills-br/) mantém o mesmo conjunto de dados da exportação JSON publicada. Ele é estático e não consulta os portais a cada busca.
+
+## Abas
+
+| Aba | Conteúdo |
+| --- | --- |
+| Visão Geral | Total de anúncios, empresas registradas e distribuições por área, região e modalidade. |
+| Ranking de Habilidades | Habilidades do vocabulário, contagens, grupos e percentuais. |
+| Explorador por Área | Habilidades registradas na área selecionada. |
+| Explorador de Vagas | Anúncios publicados nos últimos 30 dias, busca e filtro de modalidade. |
+| Endpoints da API JSON | Links para os quatro arquivos públicos. |
+| Sobre | Descrição direta do projeto e de seus limites. |
+
+O ranking pode incluir habilidades com zero ocorrências. Estar no vocabulário não significa ter sido encontrada na base.
+
+## Buscar anúncios
+
+A busca do explorador considera título, empresa, área, tecnologias, modalidade, fonte, localidade, região e polo. Ela ignora caixa e acentos.
+
+Termos são combinados com AND. Por exemplo, `qa ourinhos playwright` exige os três termos em algum dos campos pesquisados, desconsideradas as palavras de ligação. Prefixos de palavras permitem procurar uma empresa com parte do nome.
+
+O explorador aplica a janela de 30 dias pela **data de publicação**, não pela data de coleta. A base completa continua no JSON e no Kaggle. A janela da interface não é a janela de busca de cada coletor.
+
+## Ver detalhes de uma vaga
+
+No computador, passar o mouse sobre o título abre um painel temporário. Ele fica ao lado ou acima/abaixo do título, sem cobrir o nome selecionado. Não tem botão X. Fecha quando o ponteiro sai do título e do painel.
+
+Clicar no título, usar o teclado ou tocar no celular abre o mesmo conteúdo como modal. Nesse modo há botão X. Escape ou clique no fundo também fecha.
+
+O painel mostra título, empresa, senioridade, modalidade, área, localidade, região, polo, publicação, fonte e habilidades. Usa os dados já carregados; não faz uma nova consulta ao portal.
+
+A descrição completa e a disponibilidade devem ser conferidas na fonte. O painel não tem recurso de salvar anúncio ou de candidatura.
+
+A seta de link direto permanece na última coluna, à direita de Local / Mod., tanto no computador quanto no celular. Ela abre a origem sem passar pelo painel.
+
+## Leitura dos percentuais
+
+| Indicador | Denominador |
+| --- | --- |
+| Distribuições por área, região e modalidade | Total de anúncios na base. |
+| Ranking geral de habilidades | Anúncios com ao menos uma habilidade identificada. |
+| Habilidades por área | Anúncios da área com ao menos uma habilidade identificada. |
+| Célula do mapa de calor do README | Todos os anúncios da área, inclusive os sem habilidades. |
+
+Uma vaga pode citar várias habilidades. Por isso os percentuais de habilidades não precisam somar 100%.
+
+A API de tecnologias fornece percentuais tanto sobre a base total quanto sobre vagas com habilidades. O ranking do site usa a segunda base.
+
+O total de empresas é uma contagem de nomes registrados. Pode incluir intermediários, nomes confidenciais e variações que a normalização não resolveu. Não é uma confirmação de empregadores únicos.
+
+## Atualização e frescor
+
+Os metadados separam `gerado_em`, a geração dos arquivos, de `ultima_coleta`, a última coleta completa válida registrada.
+
+Gerar JSON a partir de uma base antiga não torna a coleta recente. Uma rodada parcial pode atualizar os dados sem renovar o frescor global. Ausência de histórico também deve ser distinguida de coleta atrasada.
+
+Os gráficos do README e o relatório têm calendário próprio. Consulte [Automação e Deploy](Automacao-e-Deploy).
+
+## Interface e segurança
+
+O site mantém o estilo escuro e a navegação adaptada ao celular. As tabelas longas têm rolagem interna. O rodapé mantém links para GitHub e Kaggle.
+
+Os textos dos anúncios são inseridos como texto, não como HTML executável. Os links externos aceitam HTTP ou HTTPS e usam proteção para abertura em nova aba. Dados ausentes recebem uma indicação explícita, sem inventar informações.

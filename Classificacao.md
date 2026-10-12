@@ -1,46 +1,33 @@
-A classificação usa regras declaradas em YAML em `scraper/rules/`. Edite as regras, não o código — o mesmo vale para a coleta: os termos de busca e os filtros nativos por portal vivem em `coletores.yml`.
+# Classificação
 
-## Portão de relevância
+A classificação usa o título, a descrição e os campos fornecidos pelo portal. As regras ficam em `scraper/rules/`. Regras linguísticas que exigem contexto também ficam no código.
 
-O portão descarta vagas fora de tecnologia. A busca dos portais devolve muito ruído (Analista Contábil, Analista Fiscal).
+## Senioridade e relevância
 
-```mermaid
-flowchart TD
-    T["Título"] --> X{Excluído?}
-    X -- sim --> N["Descarta"]
-    X -- não --> G{Sinal forte?}
-    G -- sim --> V["Vaga tech"]
-    G -- não --> D["Descrição"]
-    D --> B{Sinal forte?}
-    B -- sim --> V
-    B -- não --> N
-```
+O recorte padrão inclui júnior, estágio, trainee e aprendiz, conforme `seniority.yml`. O modo `--strict` descarta títulos mistos, como Júnior/Pleno. Não há preenchimento automático de senioridade ausente como Júnior.
 
-O título aceita sinais amplos. A descrição aceita só sinais estritos. A descrição curta do Vagas.com é cheia de palavras genéricas.
+O filtro de relevância usa `tech_gate`, em `areas.yml`. Primeiro verifica exclusões do título e combinações de título e descrição. Depois procura sinais de tecnologia. O título aceita sinais mais amplos; a descrição exige evidências mais específicas.
 
-## Pontuação por área
+Isso reduz casos como qualidade industrial, funções comerciais e redes de água. As regras não conseguem antecipar todos os anúncios mal escritos. Uma vaga com uma habilidade, como Excel, não é necessariamente uma vaga de TI.
 
-Cada área tem palavras-chave com peso.
+## Área técnica
 
-- Keyword no título vale `title_boost` (3x) mais que na descrição.
-- A área com maior pontuação vence.
-- Em empate, vence a área com evidência mais específica.
-- Abaixo de `min_score` (3,0), a vaga cai em `Outros/TI Geral`.
+Cada área tem palavras-chave com pesos. Na configuração atual, uma ocorrência no título vale três vezes o peso da ocorrência na descrição. O piso de classificação é 3.
 
-Duas regras recentes refinam a disputa:
+Um título com evidência acima do piso restringe a disputa às áreas sinalizadas por ele. Entre essas áreas, uma evidência específica forte tem prioridade sobre categorias genéricas. Sem pontuação suficiente, a vaga recebe `Outros/TI Geral`.
 
-- **Precedência do título específico:** entre as áreas sinalizadas pelo título, a que casou keyword de **peso alto no título** vence as genéricas — "Estágio em Desenvolvimento de Software - Android" vai para `Mobile`, não para `Engenharia de Software` só porque a descrição repete o boilerplate de "engenharia de software". O mesmo vale para `Suporte Técnico`: "Analista de Suporte N1" vai para `Service Desk / Help Desk`, "Técnico Suporte VOLANTE" para `Field Service / Hardware`, e título com "infraestrutura" vai para `Infraestrutura / Redes`.
-- **Suporte disfarçado:** "Analista de Sistemas" cuja descrição é só atendimento/chamados vira `Suporte Técnico`; título de sustentação ("Analista de Sustentação de Sistemas") também. Título de dev ("Desenvolvedor de Software") **nunca** vira suporte (guarda de stack).
+Exemplos das regras:
 
-O portão também exclui falsos positivos de título como "Programador de Corte a laser" (CNC), "Estágio para Área de Processos e Qualidade" e vagas de campo/vendas/call center ("Instalador", "Promotor de Vendas", "Atendente de SAC", "Cobrança/Retenção"...). Suporte de TI continua entrando.
+- Android no título pode indicar Mobile, mesmo com menções genéricas a engenharia de software.
+- Suporte N1 pode indicar Service Desk / Help Desk.
+- Suporte com infraestrutura no título pode indicar Infraestrutura / Redes.
+- Um título genérico de sistemas com atividades de atendimento pode indicar Suporte Técnico. Evidência de desenvolvimento específico protege contra essa mudança.
 
-As 17 áreas do vocabulário:
+As áreas configuradas são Data, Inteligência Artificial, Frontend, Backend, Mobile, DevOps, QA, Fullstack, Engenharia de Software, Design / UI / UX, Sistemas / ERP, Service Desk / Help Desk, Field Service / Hardware, Suporte Técnico, Infraestrutura / Redes, Segurança e Hardware / Eletrônica, além do fallback Outros/TI Geral.
 
-`Data`, `Inteligência Artificial`, `Frontend`, `Backend`, `Mobile`, `DevOps`, `QA`, `Fullstack`, `Engenharia de Software`, `Design / UI / UX`, `Sistemas / ERP`, `Service Desk / Help Desk`, `Field Service / Hardware`, `Suporte Técnico`, `Infraestrutura / Redes`, `Segurança`, `Hardware / Eletrônica` (mais o fallback `Outros/TI Geral`).
+## Habilidades
 
-## Extração de skills
-
-O `skills.yml` declara tecnologias e habilidades técnicas com aliases, organizadas em grupos. A quantidade muda conforme a versão da taxonomia:
+`skills.yml` declara nomes canônicos, grupos e aliases. O extrator consulta **título e descrição**. Uma vaga pode ter várias habilidades, mas cada habilidade gera apenas um vínculo com aquela vaga.
 
 ```yaml
 linguagens:
@@ -49,23 +36,65 @@ linguagens:
   Go: [golang, go lang, ~Go]
 ```
 
-- O casamento é por palavra inteira. "go" não casa dentro de "Goiânia".
-- `C#` e `C++` preservam os símbolos.
-- Alias com maiúscula casa com caixa exata e também sem diferenciar caixa (ex.: `pfSense`). O prefixo `~` restringe para só caixa exata.
-- As seções de benefícios são ignoradas (`secoes_descarte.yml`).
+O extrator aplica estas regras:
 
-As regras descrevem o método; elas não demonstram, por si só, sua taxa de acerto. O projeto ainda precisa definir como e quando fará a validação manual. Essa decisão está registrada na [issue #12](https://github.com/diasgarcia/tech-skills-br/issues/12). Os valores configurados de `title_boost` e `min_score` são ambos 3. Eles ainda não possuem uma avaliação empírica que demonstre que são os melhores valores.
+- Normaliza caixa e acentos, mas preserva `#` e `+` para distinguir C#, C++ e C.
+- Usa limites de palavras. Um alias não deve casar dentro de outra palavra.
+- Aliases com `~` exigem caixa exata. Os demais podem casar sem distinguir caixa.
+- Ignora URLs e e-mails como evidência de habilidade.
+- Usa `secoes_descarte.yml` para separar conteúdo técnico de seções finais de benefícios e termos.
+- Usa `contextos_descarte.yml` para excluir contextos específicos, inclusive restrições de sufixo de aliases.
+
+As restrições evitam, por exemplo, atribuir Node.js apenas porque o texto cita Node-RED. O ajuste não deve impedir Node.js quando ambos aparecem de forma independente.
+
+Na Jobbol, a seção técnica Observações é preservada antes dos benefícios. Isso evita perder requisitos adicionais no corte de seções.
+
+Uma vaga sem vínculo pode ter texto incompleto, termos fora do vocabulário ou nenhum requisito identificável. Esse resultado não prova que a vaga não exige habilidades.
 
 ## Deduplicação
 
-A mesma vaga aparece em portais diferentes.
+A deduplicação da rodada usa identidades fortes primeiro:
 
-- O fingerprint une título normalizado e empresa padronizada.
-- Nomes de empresa com sufixos e palavras genéricas são descartados.
-- Vaga sem empresa identificável não é cruzada entre portais.
-- Em duplicata, vence a ocorrência com descrição mais longa.
+1. Fonte e identificador externo.
+2. URL exata.
+3. Identificador da vaga reconhecido no link.
 
-## Modalidade e região
+O fallback por texto só cruza **fontes diferentes**. Ele exige título igual após normalização, empresa compatível, mesma cidade e datas de publicação separadas por até sete dias. UFs conhecidas não podem divergir. Local genérico ou data ausente impede esse fallback.
 
-- **Modalidade (`infer_workplace` em `models.py`):** usa primeiro o rótulo explícito do portal. Depois, usa o título, a descrição e a localização. Um termo operacional, como "suporte remoto", não define a modalidade da vaga. Uma localização que contém somente "Brasil", "Brazil" ou "Nacional" vira "Não informado". Uma cidade ou um estado indica trabalho presencial quando não existe outra informação.
-- **Estratificação geográfica (`geo.py`):** mapeia 62 polos e agrupamentos geográficos definidos pelo projeto, distribuídos nas 5 macrorregiões, conforme `locations.yml`.
+A comparação de empresa remove termos genéricos e sufixos jurídicos. Marcas de duas letras, como MV, FI e EY, continuam válidas. Nomes sem identidade suficiente não são cruzados.
+
+Entre duplicatas, fica o registro com a descrição mais longa. IDs diferentes da mesma fonte não são unidos apenas por título e empresa. Descrição igual não é um requisito do fallback atual.
+
+A identidade do banco continua sendo `(source, external_id)`. Cópias recebidas em rodadas diferentes podem permanecer.
+
+## Modalidade
+
+O campo oficial do portal tem prioridade. `workplace_declared` distingue modalidade declarada de modalidade inferida. Correções por vaga conferidas no portal ficam em `workplace_overrides.yml`.
+
+### LinkedIn
+
+Quando o rótulo oficial está disponível e foi reconhecido, ele é preservado. O HTML público sem login nem sempre contém o mesmo bloco mostrado na página autenticada.
+
+Sem rótulo, o sistema usa o título, uma modalidade explícita no local e declarações do texto. Reconhece padrões de regime remoto, presencial, híbrido e escalas mistas. Na falta de evidência, salva `Não informado`. Uma cidade, sozinha, não torna a vaga presencial no LinkedIn.
+
+Atividades como “suporte remoto e presencial aos colaboradores” não definem o regime do trabalhador. Benefícios de home office e contextos técnicos, como nuvem híbrida, também não devem definir a modalidade.
+
+### Outras fontes
+
+Usam o campo explícito, depois evidências no título e na descrição. O fallback geral também usa a localização. Uma cidade ou um estado pode resultar em Presencial quando não há outra evidência. Brasil, Brazil ou Nacional, sem outra informação, resulta em Não informado.
+
+Esse fallback é uma inferência, não uma confirmação do portal. Por isso, distribuições de modalidade devem ser interpretadas com os limites da fonte.
+
+## Localidade, polo e região
+
+`normalize_location` reduz o aviso do Vagas.com sobre candidaturas de cidades próximas para `Cidade / UF e Região`. Quando o aviso aceita candidaturas de qualquer cidade do Brasil, mantém apenas o local de trabalho informado. Aceitar candidaturas nacionais não significa trabalho remoto.
+
+`geo.py` usa `locations.yml` para atribuir polos e macrorregiões. Polo é um agrupamento do projeto; não comprova o local de uma contratação.
+
+## Validação
+
+Testes unitários verificam regras e casos conhecidos. Eles não medem a taxa de acerto em uma amostra independente de anúncios reais.
+
+Parte das regras foi ajustada após erros observados na base. Os pesos e limites atuais ainda não têm uma avaliação empírica publicada que demonstre serem os melhores. A forma e o momento dessa avaliação seguem em discussão na [issue #12](https://github.com/diasgarcia/tech-skills-br/issues/12).
+
+Consulte também [Escopo e Limitações](Escopo-e-Limitacoes).

@@ -1,3 +1,5 @@
-## Base Inicial do Projeto
+# Agradecimentos
 
-Este projeto foi construído e expandido a partir da base inicial do repositório [vagas-tech-junior](https://github.com/EmidioLP/vagas-tech-junior), idealizado e desenvolvido por [@EmidioLP](https://github.com/EmidioLP). Agradecemos o trabalho fundacional de raspagem e estruturação inicial que viabilizou este projeto.
+O projeto partiu do repositório [vagas-tech-junior](https://github.com/EmidioLP/vagas-tech-junior), criado por [@EmidioLP](https://github.com/EmidioLP).
+
+Essa base forneceu a estrutura inicial de coleta e organização dos anúncios. O tech-skills-br mantém suas próprias regras, fontes e rotinas de publicação.

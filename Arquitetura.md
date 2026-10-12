@@ -1,57 +1,74 @@
-O sistema tem quatro camadas. Cada camada usa a anterior.
+# Arquitetura
+
+O sistema separa coleta, processamento, persistência e publicação. Funções aplicam regras e transformam dados. Classes mantêm o estado de clientes HTTP, conexões e execuções.
 
 ```mermaid
 flowchart LR
-    A["1. Ingestão<br>scraper/sources/"] --> B["2. Processamento<br>dedupe, gate, áreas, skills"]
-    B --> C["3. Persistência<br>SQLite (asset na release latest)"]
-    C --> D["4. Consumo<br>JSON estáticos, relatórios, Kaggle"]
+    A["Coleta<br>scraper/sources"] --> B["Processamento<br>scraper"]
+    B --> C["Persistência<br>api + SQLite"]
+    C --> D["Publicação<br>scripts + workflows"]
+    D --> E["Pages e Kaggle"]
 ```
 
-## 1. Ingestão
+A pasta `api/` contém o acesso ao banco. Ela não implementa um servidor HTTP. A [API pública](Manual-de-Uso) é um conjunto de arquivos estáticos.
 
-Cada portal tem um coletor. Todos os coletores herdam de `JobSource`.
+## Coleta
 
-```python
-class JobSource(ABC):
-    def fetch(self, terms: list[str]) -> list[Job]: ...
-    @abstractmethod
-    def fetch_term(self, term: str) -> list[Job]: ...
-```
+Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `Job` e contadores de execução. A rodada usa uma sessão HTTP por fonte e, por padrão, consulta as fontes em paralelo.
 
-`PoliteSession` faz as requisições. Ela tem delay e retry com backoff exponencial em erros transitórios (429, 500, 502, 503) e headers realistas para evitar falsos bloqueios.
+`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Essa política não garante acesso nem evita todos os bloqueios.
 
-| Coletor | Integração | Paginação | Particularidades |
-| --- | --- | --- | --- |
-| `gupy` | API REST | offset | Lote limitado a 100 itens. |
-| `linkedin` | HTML | start por página | Usa `geoId=106057199` (Brasil), limita a busca às últimas 24 horas com `f_TPR=r86400` e ordena pelas vagas mais recentes. O teto de 100 páginas por termo é apenas uma proteção. |
-| `vagas` | HTML | ?pagina=N | Usa slugs de termos em URLs amigáveis. |
-| `trampos` | API REST | ?page=N | Varre a listagem completa sem termo (~270 vagas) e o portão corta — a busca textual `tr=` é literal demais. |
-| `solides` | API REST | page numérica | Descrição completa já na listagem. `seniorities=junior` filtra nível; estágio/estagiário/trainee/aprendiz entram via busca `title=` (o portal casa por palavra: "estagio" não cobre "estagiario"). |
-| `geekhunter` | HTML (SSR) | ?page=N em /pt/vagas | Listagem única sem filtro de nível — o corte é nosso. Card traz snippet; descrição completa no detalhe. |
-| `infojobs` | HTML (SSR) | ?Page=N | Limita a busca aos últimos 3 dias com `Antiguedad=2`. Júnior entra pela busca textual `Palabra=`; estágio, trainee e aprendiz entram pelos filtros nativos de contrato. O portal pode responder 200 com o corpo vazio quando aplica um bloqueio suave. A listagem traz um resumo de 153 caracteres. O detalhe traz a descrição completa. |
-| `abler` | HTML (SSR) + sitemap | offset por página | A API é fechada (403); a descoberta usa `sitemap.xml` (com `lastmod`) e cada vaga traz o objeto completo no `__NUXT__` — descrição integral, sem enriquecimento. Checkpoint em `abler_partial.csv` para retomar rodada interrompida. Diário: últimas 24h do sitemap; completa: `--abler-days` grande. |
-| `recrutei` | HTML (SSR) + sitemap | ?page=N em /vagas | Detalhe traz JSON-LD `JobPosting` completo (descrição, `datePosted`, empresa, local) — sem enriquecimento. Diário: `sitemap-vagas-1.xml` nas últimas 24h; completa: `--recrutei-full` (a listagem expõe todas as ativas; id numérico ou UUID). Checkpoint em `recrutei_partial.csv`. |
+| Fonte | Listagem e detalhe | Recorte da coleta |
+| --- | --- | --- |
+| Gupy | API e páginas públicas; enriquecimento quando o texto está incompleto. | Termos do projeto e limites de paginação. |
+| LinkedIn | Listagem HTML pública e detalhe público. | Brasil, últimas 24 horas, ordenação pelas mais recentes; teto de 100 páginas por termo. |
+| Vagas.com | Listagem e detalhe HTML. | Termos convertidos em URLs de busca. |
+| trampos.co | API de listagem; detalhe quando necessário. | Listagem geral; os filtros locais selecionam o recorte. |
+| Sólides | API com descrição na listagem. | Área de tecnologia, filtro de júnior e buscas separadas para os demais níveis de entrada. |
+| GeekHunter | HTML da listagem e do detalhe. | Listagem de vagas; filtros locais de nível e relevância. |
+| InfoJobs | HTML da listagem e do detalhe. | Últimos três dias (`Antiguedad=2`); buscas textuais e filtros nativos de estágio, trainee e aprendiz. |
+| Abler | Sitemap e dados da página pública. | Últimas 24 horas por `lastmod`; janela ajustável com `--abler-days`. |
+| Recrutei | Sitemap e JSON-LD do detalhe. | Sitemap das últimas 24 horas; listagem de ativas com `--recrutei-full`. |
+| Jobbol | Listagem JSON e JSON-LD do detalhe público. | Últimos três dias, filtrados localmente; janela ajustável com `--jobbol-days`. |
 
-## 2. Processamento
+As janelas móveis não garantem cobertura completa. O tamanho da página, o teto de paginação e as respostas do portal também limitam a coleta.
 
-1. `seniority.py` descarta vagas fora do nível de entrada.
-2. `dedupe.py` une a mesma vaga anunciada em portais diferentes.
-3. `classifier.py` descarta vagas fora de tecnologia (portão).
-4. `pipeline.py` enriquece as descrições das vagas do LinkedIn (a menos que a coleta rode com `--no-enrich`).
-5. `classifier.py` escolhe a área técnica.
-6. `skills.py` extrai as tecnologias do texto.
-7. `models.py` (`infer_workplace`) e `geo.py` definem modalidade, polo e região.
+### Jobbol
 
-## 3. Persistência
+A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O detalhe usa `candidatos.jobbol.com.br/vaga/{jobkey}`. O coletor não precisa de login nem de navegador.
 
-- `data/vagas.db` — banco SQLite local (o projeto é SQLite-only).
-- O banco viaja como asset da release `latest` no GitHub. Cada rodada baixa o asset no início e sobe o novo no fim.
-- O git não guarda dados. O git guarda só código, regras e documentação.
-- `import_csv.py` faz o UPSERT pela identidade `(source, external_id)` e restaura o `db_id` persistido no seed — usado em importações manuais de CSVs antigos; no fluxo diário os ids persistem porque o próprio banco viaja como asset.
+Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
-## 4. Consumo
+O corte de três dias ocorre antes de buscar o detalhe. A descrição inclui os requisitos técnicos da seção Observações. A empresa informada pode ser um intermediário.
 
-- `export_pages_data.py` gera os JSON em `api/web/`.
-- `report_db.py` gera relatório e gráficos.
-- `export_kaggle.py` exporta a base em Parquet para o dataset `rafaeldiasgarcia/tech-skills-br`.
-- O GitHub Pages publica o artefato montado a partir de `.github/web/` e `api/web/`.
+### Anunciantes intermediários no LinkedIn
+
+`linkedin.anunciantes_ignorados`, em `coletores.yml`, associa nomes de anunciantes às fontes próprias. A comparação usa o nome inteiro e ignora caixa e acentos. Ela não bloqueia trechos de nomes.
+
+A exclusão só vale quando a fonte própria está selecionada na rodada. Uma coleta apenas de LinkedIn mantém esses anúncios. A regra não apaga registros históricos e não garante a mesma cobertura nos dois portais.
+
+## Responsabilidades do código
+
+| Componente | Responsabilidade |
+| --- | --- |
+| `main.py`, `config.py` e `rules/` | Opções de execução, configuração e vocabulários. |
+| `sources/` e `http_client.py` | Consulta e interpretação das fontes. |
+| `pipeline.py` e `progress.py` | Coordenação da coleta e progresso. |
+| `dedupe.py`, `classifier.py`, `seniority.py`, `skills.py` e `geo.py` | Identidade, filtros e classificação. |
+| `checkpoints.py` | Preservação das coletas incrementais que usam checkpoint. |
+| `quality.py` e `collection_health.py` | Alertas, histórico e frescor da coleta. |
+| `api/database.py`, `models.py` e `migrations.py` | Conexões SQLite, modelos e migrações. |
+| Scripts de importação e enriquecimento | Consolidação de vagas e atualização dos vínculos de habilidades. |
+| `api/snapshots.py` e `scripts/release_snapshot.py` | Preparação, validação e publicação de snapshots. |
+| Exportadores e `build_pages.py` | CSV, Markdown, JSON, SVG, Parquet e artefato do site. |
+| `.github/web/` | HTML, CSS e JavaScript do site estático. |
+
+## Persistência e consumo
+
+O banco local padrão é `data/vagas.db`. A release `latest` transporta o banco entre rodadas. Não há recriação diária pelo CSV.
+
+O importador usa a identidade `(source, external_id)`. Ele preserva o ID interno e descrições válidas quando o novo texto está vazio ou truncado. Os vínculos de habilidades usam o título e a descrição que ficaram salvos.
+
+O Pages recebe os JSON e os arquivos do site. O Kaggle recebe um único `vagas.parquet`. O notebook versionado em `notebooks/kaggle/` permite reenviar e executar a análise; seu código não é editado a cada coleta.
+
+Consulte a [organização do código](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/arquitetura.md) para os contratos de persistência, publicação e testes.

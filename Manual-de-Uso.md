@@ -1,311 +1,330 @@
-Este documento descreve os comandos do projeto: coleta, importação no banco, relatórios e consumo dos dados.
+# Manual de uso
 
-## Trilha Padrão de Execução
+Execute os comandos na raiz do repositório. Comandos de coleta e enriquecimento consultam sites reais. Exportação local não publica arquivos.
 
-Para uma rodada completa de coleta, execute os passos abaixo na ordem.
+## Preparar o ambiente
 
-```mermaid
-flowchart TD
-    A["1. Coleta<br><code>python main.py</code>"] --> B["2. Consolidação no SQLite<br><code>python scripts/import_csv.py</code>"]
-    B --> C["3. Snapshot Seed<br><code>python scripts/export_seed.py</code>"]
-    C --> D["4. Relatório Consolidado<br><code>python scripts/report_db.py</code>"]
-```
-
-### 1. Coleta (Portais Públicos)
-
-Executa a busca nos 9 portais públicos (Gupy, LinkedIn, Vagas.com, Trampos.co, Solides, GeekHunter, InfoJobs, Abler e Recrutei):
+Use Python 3.12 ou mais recente. Os testes da interface também usam Node.js.
 
 ```powershell
-python main.py
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev,export,publish]"
 ```
 
-### 2. Importação e Deduplicação no Banco de Dados
+Para apenas coletar, basta `python -m pip install -e .`. Os grupos opcionais são `dev` para testes e lint, `export` para Parquet e `publish` para Kaggle. A publicação da release usa o GitHub CLI (`gh`) autenticado.
 
-Lê os CSVs gerados em `output/`, resolve as datas de publicação, deduplica e insere ou atualiza as vagas no SQLite (`data/vagas.db`):
+## Atualizar código e baixar o banco
+
+`git pull` atualiza o código, não o banco. Feche o DBeaver e faça backup das alterações locais antes de baixar: o download substitui o arquivo de destino.
 
 ```powershell
-python scripts/import_csv.py
+git pull --ff-only origin main
+python scripts/release_snapshot.py download --allow-legacy
 ```
 
-### 3. Atualização do Snapshot Versionado
+O download valida o snapshot e registra sua origem em `data/snapshot-base.json`. `--allow-legacy` aceita releases antigas sem manifesto; não desativa a validação quando há manifesto.
 
-Exporta todas as vagas consolidadas do banco para `seed/vagas.csv`, que fica pronto para versionamento no GitHub:
+Os comandos de banco aceitam `--db`. Sem essa opção, a resolução usa `DATABASE_URL`, depois `VAGAS_DB` e, por fim, `data/vagas.db`. Leitores e comandos de manutenção exigem um banco existente.
+
+## Fazer uma coleta
+
+A rodada padrão consulta dez fontes. O comando abaixo pode demorar:
+
+```powershell
+python main.py --no-enrich
+```
+
+Para uma coleta curta, com saída separada:
+
+```powershell
+python main.py --sources gupy --terms "desenvolvedor junior" --max-pages 1 --page-size 20 --no-enrich --output output/test-gupy
+```
+
+O comando faz chamadas reais. Ele não importa vagas no SQLite nem publica dados. Limitar páginas não garante tempo máximo.
+
+### Opções de main.py
+
+| Opção | Padrão | Função |
+| --- | --- | --- |
+| `--sources` | Todas as dez fontes | Seleciona gupy, vagas, trampos, linkedin, solides, geekhunter, infojobs, abler, recrutei ou jobbol. |
+| `--terms` | Termos de coletores.yml | Substitui os termos de busca. Algumas fontes usam listagens ou filtros próprios. |
+| `--start-page` | 1 | Define a página inicial nas fontes que usam essa paginação. |
+| `--max-pages` | 15 | Define o teto de páginas; também vale o limite interno da fonte. |
+| `--page-size` | 100 | Define o lote quando suportado. Gupy limita a 100; Jobbol, a 50. |
+| `--abler-days` | 1 | Amplia a janela de lastmod no sitemap da Abler. |
+| `--recrutei-full` | Desativado | Usa a listagem de anúncios ativos da Recrutei. |
+| `--jobbol-days` | 3 | Define a janela de publicação da Jobbol, em dias. |
+| `--sequencial` | Desativado | Consulta as fontes uma após a outra. |
+| `--source-delay FONTE SEGUNDOS` | Matriz por fonte | Substitui o intervalo de uma fonte. Pode ser repetido. |
+| `--delay` | 1,0 | Intervalo de fallback para fontes fora da matriz. |
+| `--output` | output | Define a pasta de saída. |
+| `--strict` | Desativado | Descarta títulos mistos, como Júnior/Pleno. |
+| `--all-levels` | Desativado | Desativa o filtro local de senioridade; filtros nativos ainda podem limitar a fonte. |
+| `--keep-non-tech` | Desativado | Mantém resultados que o filtro de relevância descartaria. |
+| `--no-enrich` | Desativado | Não busca detalhes do LinkedIn durante a coleta. |
+| `--quality-gate` | Desativado | Ativa as proteções de qualidade usadas na automação. |
+| `--verbose` ou `-v` | Desativado | Habilita logs detalhados. |
+
+`--no-enrich` não bloqueia toda a rede nem os detalhes necessários dos outros coletores. Os comandos atuais não usam `--no-charts`.
+
+O LinkedIn usa últimas 24 horas. O InfoJobs usa últimos três dias. Essas janelas não são alteradas por `--max-pages`.
+
+### Jobbol
+
+```powershell
+python main.py --sources jobbol --terms "desenvolvedor junior" --max-pages 1 --page-size 5 --jobbol-days 30 --no-enrich --output output/test-jobbol
+```
+
+A descrição completa entra na coleta. Para ampliar a janela inicial, use `--jobbol-days 365`. Isso só consulta anúncios ativos disponíveis; não recupera anúncios encerrados.
+
+Na rodada padrão, as quatro buscas nativas vêm de `coletores.yml`. A exclusão de anunciantes intermediários do LinkedIn só ocorre quando a fonte própria está selecionada. Consulte [Arquitetura](Arquitetura).
+
+## Consolidar a rodada
+
+O importador sem `--csv` lê o arquivo de vagas mais recente em `output/`. Para evitar importar um teste por engano, prefira informar o arquivo exato.
+
+```powershell
+python scripts/import_csv.py --csv output/vagas_AAAAMMDD_HHMMSS.csv
+python scripts/enrich_outras_fontes.py --summary-json data/enrich-outras.json
+python scripts/enrich_descriptions.py --summary-json data/enrich-linkedin.json
+python scripts/reclassify_areas.py
+```
+
+Substitua o nome do CSV pelo arquivo real. A importação insere ou atualiza por fonte e identificador externo. Ela aplica o recorte de data e o filtro de relevância. Não é uma deduplicação global de todo o banco.
+
+`--referencia AAAA-MM-DD` define a data de referência para datas relativas. `--db` seleciona outra base.
+
+**Não use --recriar na base de trabalho.** A opção apaga e recria as tabelas. Um CSV não contém todo o histórico e os estados internos necessários para restaurar a base atual.
+
+A importação não regenera os JSON automaticamente. Use o exportador explícito abaixo.
+
+## Enriquecer descrições
+
+LinkedIn:
+
+```powershell
+python scripts/enrich_descriptions.py --limit 10 --summary-json data/enrich-linkedin.json
+```
+
+Outras fontes:
+
+```powershell
+python scripts/enrich_outras_fontes.py --fonte infojobs --limit 10 --summary-json data/enrich-infojobs.json
+```
+
+`enrich_outras_fontes.py` aceita vagas, trampos, gupy, geekhunter e infojobs. A janela padrão é de 30 dias e pode ser alterada com `--janela`. `--forcar` revisa casos já resolvidos conforme a fonte; não é uma revisão irrestrita de todos os registros.
+
+`enrich_descriptions.py` aceita `--limit`, `--db` e `--summary-json`. Ele não tem a opção `--janela`.
+
+Os diagnósticos mostram tentadas, enriquecidas, indisponíveis, removidas, pendentes, falhas e motivos. Uma descrição curta não prova falha se esse é o texto completo do portal.
+
+`enrich_encerrada` indica tentativa resolvida, não encerramento de candidaturas. Consulte [Modelo de Dados](Modelo-de-Dados).
+
+## Reaplicar regras sem coleta
+
+Faça backup e confira as mudanças antes de publicar.
+
+Para habilidades, primeiro simule:
+
+```powershell
+python scripts/reextract_all_skills.py --db data/vagas.db --dry-run
+```
+
+Depois, se a diferença for adequada:
+
+```powershell
+python scripts/reextract_all_skills.py --db data/vagas.db
+```
+
+O script sincroniza os vínculos de todas as vagas com o título e a descrição salvos. Usa uma transação única. Não faz chamadas aos portais e não roda globalmente em cada coleta diária.
+
+Para áreas e modalidade do LinkedIn:
+
+```powershell
+python scripts/reclassify_areas.py --db data/vagas.db --todas
+python scripts/reclassify_workplaces.py --db data/vagas.db
+```
+
+Esses dois comandos gravam alterações; não são simulações. Sem `--todas`, a reclassificação de áreas trata só pendências com descrição.
+
+## Gerar saídas locais
 
 ```powershell
 python scripts/export_seed.py
-```
-
-### 4. Relatório Estatístico Consolidado
-
-Imprime o panorama geral no terminal, salva um relatório Markdown em `output/relatorio_banco_consolidado_AAAAMMDD_HHMMSS.md` e atualiza o snapshot `docs/relatorios/relatorio_banco_consolidado.md` com os gráficos PNG canônicos:
-
-```powershell
 python scripts/report_db.py
-```
-
-## Coleta Diária Automatizada
-
-O cron-job.org dispara o workflow `daily_scraper.yml` três vezes ao dia, todos os dias (incluindo fins de semana), às 09:16, 14:16 e 19:16 (horário de Brasília). Cada execução:
-
-1. Coleta as novas vagas de todas as fontes com `--no-enrich`, cada uma paginando até o seu limite natural.
-2. Importa o histórico (`seed/vagas.csv`) e as novas vagas no SQLite do runner.
-3. Enriquece as descrições pendentes (outras fontes primeiro, depois LinkedIn).
-4. Reclassifica as áreas das vagas pendentes.
-5. Exporta o snapshot e os JSON estáticos e publica o dashboard no Pages.
-
-O dashboard e a API estática são atualizados a cada execução. Detalhes em [Automação e Deploy](Automacao-e-Deploy).
-
-## Referência Detalhada de Comandos
-
-### 1. `main.py` (Coleta e Mineração)
-
-O `main.py` orquestra a coleta, o portão de relevância, o filtro de senioridade, a extração de tecnologias, a classificação por área e a exportação dos arquivos.
-
-```text
-Uso: python main.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--sources`** | Lista | `gupy vagas trampos linkedin solides geekhunter infojobs abler recrutei` | Portais a consultar. Opções: `gupy`, `vagas`, `trampos`, `linkedin`, `solides`, `geekhunter`, `infojobs`, `abler`, `recrutei`. |
-| **`--terms`** | Lista | 40 termos nativos | Sobrescreve os termos de busca padrão (definidos em `scraper/config.py`). |
-| **`--start-page`** | Int | `1` | Página inicial da busca por portal. Permite retomar coletas interrompidas. |
-| **`--max-pages`** | Int | `15` | Teto de páginas navegadas por termo, por portal. Cada fonte tem seu próprio limite natural no código (`MAX_PAGES_PER_TERM`): vale o menor dos dois. |
-| **`--page-size`** | Int | `100` | Vagas por página. A Gupy aceita no máximo 100. |
-| **`--delay`** | Float | `1.5` | Segundos de espera entre requisições HTTP. |
-| **`--output`** | Caminho | `./output` | Diretório dos arquivos CSV, relatórios e gráficos PNG. |
-| **`--strict`** | Flag | `False` | Descarta títulos mistos como "Desenvolvedor Junior/Pleno". |
-| **`--all-levels`** | Flag | `False` | Desativa o filtro de senioridade e coleta todos os níveis. |
-| **`--keep-non-tech`** | Flag | `False` | Mantém vagas fora de tecnologia que o portão descartaria. |
-| **`--no-charts`** | Flag | `False` | Não gera os gráficos PNG do Matplotlib. |
-| **`--no-enrich`** | Flag | `False` | Não busca descrições do LinkedIn durante a coleta. |
-| **`-v`, `--verbose`** | Flag | `False` | Habilita logs de depuração (nível `DEBUG`). |
-
-#### Exemplos
-
-```powershell
-# Coleta de teste rápida, com 1 página e termos específicos:
-python main.py --terms "engenheiro de dados junior" "analista de dados junior" --max-pages 1
-
-# Coleta apenas na Gupy:
-python main.py --sources gupy
-```
-
-### 2. `scripts/import_csv.py` (Carga Idempotente no Banco)
-
-Espelha o CSV mais recente (ou um CSV específico) no banco de dados relacional.
-
-Linhas que não passam no portão de relevância (`tech_gate` em `scraper/rules/areas.yml`) são ignoradas e contabilizadas como "Fora do escopo". Como o import é idempotente, reimportar o `seed/vagas.csv` com `--recriar` também remove do banco vagas antigas que deixaram de ser tech após um ajuste do portão. O id de cada vaga é restaurado a partir da coluna `db_id` do seed (ids estáveis entre runs).
-
-```text
-Uso: python scripts/import_csv.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--csv`** | Caminho | Último CSV em `output/` | CSV a importar. |
-| **`--db`** | String | `data/vagas.db` | Caminho do banco SQLite. |
-| **`--referencia`** | Data | Data do arquivo | Data âncora (`AAAA-MM-DD`) para resolver datas relativas ("Há 3 dias", "Ontem"). |
-| **`--recriar`** | Flag | `False` | **Atenção:** apaga todas as tabelas e recria a base do zero antes de importar. |
-
-#### Exemplos
-
-```powershell
-# Importa o CSV mais recente com data fixa de auditoria:
-python scripts/import_csv.py --referencia 2026-08-12
-
-# Importa um CSV específico:
-python scripts/import_csv.py --csv output/vagas_20260812_100000.csv
-```
-
-### 3. `scripts/export_seed.py` (Snapshot Versionado)
-
-Consolida o banco no arquivo `seed/vagas.csv`, o snapshot oficial para versionamento no GitHub.
-
-```text
-Uso: python scripts/export_seed.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--db`** | String | `data/vagas.db` | Caminho do banco SQLite. |
-| **`--output`** | Caminho | `seed/vagas.csv` | CSV de destino. |
-
-### 4. `scripts/report_db.py` (Relatório Estatístico Consolidado)
-
-Analisa todas as vagas do banco e emite um relatório estatístico com percentuais, gráficos e tabelas. Ao final, também exporta os JSON estáticos do Pages.
-
-```text
-Uso: python scripts/report_db.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--db`** | String | `data/vagas.db` | Caminho do banco SQLite. |
-| **`--no-export`** | Flag | `False` | Apenas exibe o resumo no terminal, sem salvar o arquivo `.md`. |
-| **`--no-charts`** | Flag | `False` | Não gera os gráficos PNG. |
-
-```powershell
-python scripts/report_db.py
-```
-
-### 5. `scripts/export_pages_data.py` (JSON Estáticos do Pages)
-
-Gera os arquivos JSON públicos que alimentam o site e servem como endpoints HTTP no GitHub Pages:
-
-```powershell
 python scripts/export_pages_data.py
+python scripts/build_pages.py
+python scripts/export_readme_charts.py --output-dir _site/assets
+python scripts/export_kaggle.py --export-only
 ```
 
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--output-dir`** | Caminho | `api/web` | Diretório de saída dos JSON. |
+| Comando | Saída |
+| --- | --- |
+| export_seed.py | seed/vagas.csv, exportação de compatibilidade ignorada pelo Git. |
+| report_db.py | Markdown em output e docs/relatorios/relatorio_banco_consolidado.md. |
+| export_pages_data.py | resumo.json, areas.json, tecnologias.json e vagas.json em api/web. |
+| build_pages.py | Site estático em _site. |
+| export_readme_charts.py | Dois SVG no diretório informado. |
+| export_kaggle.py --export-only | Um vagas.parquet local, sem upload. |
 
-O `scripts/import_csv.py` e o `scripts/report_db.py` executam este comando automaticamente ao final.
+`report_db.py --no-export` exibe o resumo sem gravar Markdown. `--dia AAAA-MM-DD` seleciona o dia do resumo de entradas. Ele não gera os gráficos antigos nem exporta JSON.
 
-### 6. `scripts/enrich_descriptions.py` (Descrições do LinkedIn)
+## Publicar sem nova coleta
 
-Busca a descrição completa das vagas do LinkedIn que ainda estão pendentes (coletadas com `--no-enrich`). Vaga que responde 404 é marcada com `enrich_encerrada = 1` e não é tentada de novo.
-
-```text
-Uso: python scripts/enrich_descriptions.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--limit`** | Int | sem limite | Máximo de vagas a enriquecer na rodada. |
-| **`--janela`** | Int | `30` | Só tenta vagas publicadas há no máximo N dias. |
-
-### 7. `scripts/enrich_outras_fontes.py` (Descrições de outras fontes)
-
-Busca a descrição completa das vagas pendentes de Vagas.com, Trampos, Gupy (descrições truncadas), GeekHunter e InfoJobs (snippet do card). Vaga que responde 404 é marcada com `enrich_encerrada = 1`.
-
-```text
-Uso: python scripts/enrich_outras_fontes.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--limit`** | Int | sem limite | Máximo de vagas a enriquecer na rodada. |
-| **`--janela`** | Int | `30` | Só tenta vagas publicadas há no máximo N dias. |
-
-### 8. `scripts/reclassify_areas.py` (Reclassificação de Áreas)
-
-Reclassifica a área das vagas usando as regras atuais de `areas.yml`. O modo padrão reclassifica só as pendentes (área vazia, inválida ou `Outros/TI Geral`) que tenham descrição; `--todas` reclassifica todas as vagas com descrição.
-
-```text
-Uso: python scripts/reclassify_areas.py [OPÇÕES]
-```
-
-| Flag | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| **`--todas`** | Flag | `False` | Reclassifica todas as vagas com descrição (padrão: só pendentes). |
-| **`--db`** | Caminho | `data/vagas.db` | Caminho do SQLite. |
-
-### 9. `scripts/reextract_all_skills.py` (Reextração de Skills)
-
-Apaga todos os vínculos `vaga_tecnologia` e re-extrai as tecnologias de todas as vagas com o `skills.yml` atual. Útil depois de mudar a taxonomia:
+Antes de publicar, confirme que não há outro escritor da mesma release. A trava dos Actions não bloqueia o computador local.
 
 ```powershell
-python scripts/reextract_all_skills.py
+python scripts/release_snapshot.py publish --allow-legacy
+python scripts/export_kaggle.py
 ```
 
-## Consumo da API JSON Estática (GitHub Pages)
+A publicação da release usa a origem registrada no download. Ela prepara SQLite e CSV da mesma cópia e confere os hashes. Não substitua esse fluxo por upload com `--clobber`.
 
-Os dados consolidados são servidos gratuitamente, com CORS liberado, em `https://diasgarcia.github.io/tech-skills-br/`.
+O Kaggle precisa de `KAGGLE_API_TOKEN` e das dependências de exportação e publicação. Não coloque credenciais no Git ou na wiki. Falha no Kaggle não desfaz a release.
 
-| Endpoint | Conteúdo |
-| :--- | :--- |
-| **`/api/resumo.json`** | KPIs, metadados e distribuições |
-| **`/api/areas.json`** | Ranking das áreas técnicas |
-| **`/api/tecnologias.json`** | Ranking de tecnologias e grupos |
-| **`/api/vagas.json`** | Base completa de vagas estruturadas |
+Para atualizar o site ou repetir só a réplica, use os workflows descritos em [Automação e Deploy](Automacao-e-Deploy). Não é necessário coletar novamente apenas para gerar JSON ou gráficos.
 
-### Exemplos de Consumo
+## Validar sem chamadas reais
 
 ```powershell
-# cURL:
-curl -s https://diasgarcia.github.io/tech-skills-br/api/areas.json
+python -m ruff check .
+python -m pytest -q
+python -m pytest --cov --cov-report=term-missing --cov-report=html
+```
+
+A cobertura fica em `htmlcov/index.html`. Os testes usam respostas simuladas e bancos temporários. Eles verificam o comportamento do código, não a precisão da classificação no mercado nem a disponibilidade dos portais.
+
+## API JSON estática
+
+Base: `https://diasgarcia.github.io/tech-skills-br/`.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| api/resumo.json | Indicadores, metadados e distribuições. |
+| api/areas.json | Ranking de áreas. |
+| api/tecnologias.json | Rankings e habilidades por área. |
+| api/vagas.json | Metadados das vagas, habilidades e links; sem descrição completa. |
+
+São arquivos servidos por HTTP. Não há API REST com operações de escrita, autenticação, paginação no servidor ou atualização em tempo real.
+
+```powershell
+Invoke-RestMethod https://diasgarcia.github.io/tech-skills-br/api/resumo.json
 ```
 
 ```python
-# Python (requests):
 import requests
 
-res = requests.get("https://diasgarcia.github.io/tech-skills-br/api/resumo.json")
-dados = res.json()
-print(f"Total de Vagas: {dados['metadados']['total_vagas']}")
+resposta = requests.get(
+    "https://diasgarcia.github.io/tech-skills-br/api/resumo.json",
+    timeout=30,
+)
+resposta.raise_for_status()
+dados = resposta.json()
+print(dados["metadados"]["total_vagas"])
 ```
 
-## Como Explorar os Dados no DBeaver
+## Consultar no DBeaver
 
-1. Abra o DBeaver.
-2. Clique em **Nova Conexão -> SQLite**.
-3. No campo **Path**, selecione o arquivo `data/vagas.db` do projeto.
-4. Clique em **Testar Conexão** e depois em **Concluir**.
+Crie uma conexão SQLite e selecione `data/vagas.db`. Feche a conexão antes de substituir o arquivo por outro snapshot.
 
-### Consultas SQL Úteis
+### Habilidades mais citadas
 
-#### A. Top 20 Tecnologias Mais Citadas nos Anúncios
+O percentual abaixo usa vagas com ao menos uma habilidade, como o ranking de habilidades do site. Uma vaga pode ter várias habilidades; a soma pode superar 100%.
 
 ```sql
+WITH base AS (
+    SELECT COUNT(DISTINCT vaga_id) AS total
+    FROM vaga_tecnologia
+)
 SELECT
-    t.nome AS tecnologia,
+    t.nome AS habilidade,
     t.grupo,
-    COUNT(vt.vaga_id) AS total_vagas,
-    ROUND(COUNT(vt.vaga_id) * 100.0 / (SELECT COUNT(*) FROM vagas), 1) AS percentual_vagas
+    COUNT(vt.vaga_id) AS vagas,
+    COALESCE(
+        ROUND(COUNT(vt.vaga_id) * 100.0 / NULLIF(base.total, 0), 1),
+        0
+    ) AS percentual
 FROM tecnologias t
-JOIN vaga_tecnologia vt ON t.id = vt.tecnologia_id
-GROUP BY t.nome, t.grupo
-ORDER BY total_vagas DESC
+JOIN vaga_tecnologia vt ON vt.tecnologia_id = t.id
+CROSS JOIN base
+GROUP BY t.id, t.nome, t.grupo, base.total
+ORDER BY vagas DESC, t.nome
 LIMIT 20;
 ```
 
-#### B. Distribuição de Vagas por Macrorregião e Modalidade
+### Buscar por empresa, título, URL ou ID
+
+Use `NULL` nos filtros que não quiser aplicar. Filtros preenchidos são combinados com AND. `id` é o ID interno; `external_id` é o identificador do portal e pode ser acompanhado da fonte.
 
 ```sql
-SELECT
-    regiao,
-    workplace_type AS modalidade,
-    COUNT(*) AS total_vagas
-FROM vagas
-GROUP BY regiao, workplace_type
-ORDER BY regiao, total_vagas DESC;
-```
-
-#### C. Buscar Vaga por Empresa, Título ou Link
-
-Troque os valores no topo pelos seus termos de busca. Use `NULL` nos campos que não quiser filtrar:
-
-```sql
-WITH busca(empresa, titulo, url) AS (
-    -- Opcao 1: por empresa + titulo
-    SELECT 'nava-technology-for-business-1', 'Analista de Suporte Técnico N1.5 Pleno', NULL
-    -- Opcao 2: pelo link (deixe os outros NULL)
-    -- SELECT NULL, NULL, 'analista-de-suporte-tecnico-n1-5-pleno-1'
+WITH busca(empresa, titulo, url, id, external_id, source) AS (
+    SELECT NULL, NULL, NULL, NULL, '4473171135', 'linkedin'
 )
 SELECT
     v.id,
+    v.external_id,
+    v.source,
     v.title,
     v.company,
     v.area,
     v.seniority,
     v.location,
     v.workplace_type,
+    v.workplace_declared,
     v.published_date,
     v.url,
-    COALESCE(GROUP_CONCAT(t.nome, ', '), '(nenhuma tecnologia)') AS tecnologias,
+    COALESCE(GROUP_CONCAT(t.nome, ', '), '(nenhuma habilidade)') AS habilidades,
     v.description,
     v.enrich_encerrada
 FROM vagas v
+CROSS JOIN busca b
 LEFT JOIN vaga_tecnologia vt ON vt.vaga_id = v.id
 LEFT JOIN tecnologias t ON t.id = vt.tecnologia_id
-JOIN busca b ON 1=1
-WHERE (b.empresa IS NULL OR v.company COLLATE NOCASE LIKE '%' || b.empresa || '%')
-  AND (b.titulo  IS NULL OR v.title   COLLATE NOCASE LIKE '%' || b.titulo  || '%')
-  AND (b.url     IS NULL OR v.url LIKE '%' || b.url || '%')
+WHERE (b.empresa IS NULL OR v.company LIKE '%' || b.empresa || '%' COLLATE NOCASE)
+  AND (b.titulo IS NULL OR v.title LIKE '%' || b.titulo || '%' COLLATE NOCASE)
+  AND (b.url IS NULL OR v.url LIKE '%' || b.url || '%')
+  AND (b.id IS NULL OR v.id = b.id)
+  AND (b.external_id IS NULL OR v.external_id = b.external_id)
+  AND (b.source IS NULL OR v.source = b.source)
 GROUP BY v.id;
 ```
 
-Se quiser buscar por um só campo, apague a linha do `WHERE` correspondente.
+Troque o exemplo por um ID existente. O NOCASE padrão do SQLite não elimina diferenças de acento.
+
+### Vagas com descrição e sem habilidades
+
+```sql
+SELECT
+    v.id,
+    v.external_id,
+    v.source,
+    v.title,
+    v.description,
+    v.url,
+    '' AS habilidades
+FROM vagas v
+WHERE LENGTH(TRIM(COALESCE(v.description, ''))) > 0
+  AND NOT EXISTS (
+      SELECT 1
+      FROM vaga_tecnologia vt
+      WHERE vt.vaga_id = v.id
+  )
+ORDER BY v.source, v.published_date DESC;
+```
+
+### Distribuição por região e modalidade
+
+```sql
+SELECT regiao, workplace_type AS modalidade, COUNT(*) AS vagas
+FROM vagas
+GROUP BY regiao, workplace_type
+ORDER BY regiao, vagas DESC;
+```
+
+## Conferir o notebook
+
+O dataset tem uma linha por vaga. O notebook separa as habilidades para calcular frequências sem alterar o arquivo publicado. Ele também trata categorias e valores ausentes.
+
+O código fica em `notebooks/kaggle/`. Essa pasta permite corrigir e reenviar a análise. Ela não recebe um commit por execução. O dataset atualizar não basta para executar o notebook: o workflow precisa reenviá-lo ou a execução precisa ser iniciada no Kaggle.
 

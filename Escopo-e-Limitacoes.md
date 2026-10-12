@@ -28,7 +28,9 @@ Uma menção no anúncio não mede a necessidade real da habilidade no trabalho,
 
 O vocabulário inclui linguagens, ferramentas, métodos, certificações e práticas técnicas. Ele não cobre todas as competências profissionais. Um termo ausente da taxonomia pode não aparecer no ranking. A ausência de uma skill registrada não prova ausência de requisito técnico.
 
-Nos rankings de skills do painel e do notebook, a frequência usa apenas anúncios com ao menos uma habilidade identificada como base. No explorador por área, a base se restringe à área selecionada. Uma vaga pode citar várias habilidades; os percentuais não precisam somar 100%. Outros gráficos podem usar o total de anúncios, conforme a legenda.
+Nos rankings de habilidades do painel e do notebook, a frequência usa anúncios com ao menos uma habilidade identificada como base. No explorador por área, a base usa apenas os anúncios da área com habilidades. O mapa de calor do README usa todos os anúncios da área, inclusive os sem habilidades. Uma vaga pode citar várias habilidades; os percentuais não precisam somar 100%. Consulte [Site e Indicadores](Site-e-Indicadores).
+
+As barras do gráfico de 30 dias usam a data de publicação do anúncio. A linha mostra habilidades distintas registradas nesses anúncios. Esses valores não são o volume de coleta de cada dia. O relatório e o corpo do commit diário usam outra medida: entradas no banco por data de criação, no horário de Brasília.
 
 #### Erros no processamento e uso de casos conhecidos
 
@@ -36,7 +38,7 @@ Os filtros, a classificação e a extração usam regras. Os testes unitários v
 
 Parte das regras foi ajustada após a análise de erros na base. Esses casos são úteis para corrigir o sistema, mas não fornecem uma avaliação independente das mesmas regras. Como parte do histórico já foi examinada, uma avaliação com vagas antigas pode conter casos conhecidos. Uma amostra futura pode reduzir esse risco, mas adiar toda a validação também pode deixar problemas sem medição durante a coleta. Essa decisão permanece aberta na [issue #12](https://github.com/diasgarcia/tech-skills-br/issues/12).
 
-A deduplicação pode unir anúncios distintos da mesma empresa e manter cópias não reconhecidas. O cruzamento entre portais ocorre na rodada de coleta; a chave persistente do banco é o par fonte e identificador externo. Cópias que chegam em rodadas diferentes podem permanecer. A avaliação da classificação não resolve esse limite.
+A deduplicação pode unir anúncios distintos da mesma empresa e manter cópias não reconhecidas. As identidades fortes são verificadas primeiro. O fallback por texto cruza fontes diferentes e exige título normalizado igual, empresa compatível, mesma cidade e datas separadas por até sete dias. Esse cruzamento ocorre na rodada de coleta; a chave persistente do banco é o par fonte e identificador externo. Cópias que chegam em rodadas diferentes podem permanecer. A avaliação da classificação não resolve esse limite.
 
 Descrições incompletas, anúncios encerrados e falhas no enriquecimento reduzem o texto disponível. Esse problema pode ocorrer mais em uma fonte, período ou tipo de vaga. As frequências refletem essa disponibilidade desigual.
 
@@ -46,10 +48,20 @@ As fontes, os termos de busca e os filtros formam uma amostra de conveniência. 
 
 Coletar três vezes por dia aumenta as oportunidades de observação. A chave da fonte evita inserir novamente o mesmo identificador em cada rodada. Ainda assim, anúncios de curta duração podem não ser observados. Indisponibilidade de portais, limites de consulta e mudanças no calendário também afetam a cobertura.
 
-A localização informada pode indicar o escritório, o local de atuação ou a abrangência do anúncio. Esses significados nem sempre são separados pela fonte. A região atribuída não demonstra, por si só, onde ocorreu uma contratação.
+As janelas móveis variam por fonte: LinkedIn usa 24 horas; InfoJobs e Jobbol usam três dias; Abler e Recrutei usam recência do sitemap no modo padrão. O teto de paginação também limita a cobertura. Na Jobbol, a data é filtrada localmente e anúncios promovidos podem ficar fora da ordem cronológica. Não há garantia de observar todas as vagas de uma janela.
+
+A exclusão de anunciantes intermediários no LinkedIn só ocorre quando a fonte própria está selecionada. Os resultados das duas fontes não são necessariamente iguais. Se a fonte própria falhar, parte dos anúncios pode não entrar naquela rodada. A regra não apaga automaticamente o histórico.
+
+A localização informada pode indicar o escritório, o local de atuação ou a abrangência do anúncio. Esses significados nem sempre são separados pela fonte. A região atribuída não demonstra, por si só, onde ocorreu uma contratação. Aceitar candidatos de outras cidades não significa trabalho remoto.
+
+A modalidade usa o campo oficial quando ele está disponível e reconhecido. O HTML público do LinkedIn pode omitir o rótulo mostrado para usuários autenticados. Sem esse campo, o sistema usa evidências do texto e pode manter Não informado. Atividades de suporte remoto não comprovam regime remoto. Em outras fontes, o fallback geral ainda pode inferir Presencial a partir de uma cidade. Assim, as distribuições combinam dados declarados e inferidos.
+
+O nome da empresa pode ser o nome de um portal ou de uma consultoria. A contagem de empresas registra nomes na base e não comprova quantos empregadores únicos contrataram.
 
 #### Conclusões e rastreabilidade
 
-Ranks e percentuais podem mudar com novas fontes, correções, descrições enriquecidas e versões da taxonomia. Resultados de períodos diferentes precisam identificar a base e as regras utilizadas. O Git preserva o código e o Kaggle mantém versões do dataset, mas a interpretação exige associar os dados à versão das regras.
+Ranks e percentuais podem mudar com novas fontes, correções, descrições enriquecidas e versões da taxonomia. Resultados de períodos diferentes precisam identificar a base e as regras utilizadas. O Git preserva o código e o Kaggle mantém versões do dataset, mas a interpretação exige associar os dados à versão das regras. A release latest é substituída pelo snapshot atual; ela não é um arquivo permanente de todas as bases anteriores.
+
+Uma rodada pode publicar dados das fontes saudáveis e terminar com falha por erro em outra fonte. Isso não significa que os dados já publicados foram perdidos. Gerar arquivos ou publicar uma correção também não comprova uma coleta recente. O frescor global usa a última coleta completa válida registrada.
 
 Classes raras e descrições ausentes podem tornar resultados instáveis. Uma futura validação precisa decidir como representar fontes, áreas, períodos, anúncios aceitos e anúncios descartados. Intervalos estatísticos, se calculados, não eliminam os vieses da amostra de conveniência.
