@@ -54,7 +54,7 @@ Os SVG ficam no Pages, em `assets/`. Eles não se acumulam no histórico do Git.
 
 - **Vagas e habilidades em 30 dias:** agrupa pela data de publicação do anúncio. As barras contam anúncios. A linha conta habilidades distintas registradas nas vagas de cada dia. Não é uma contagem de chamadas ou de vínculos inseridos naquele dia.
 - **Mapa de calor:** mostra as dez áreas com mais anúncios e as quinze habilidades mais citadas na base. A ordem muda com os dados. Cada célula divide os anúncios da área com a habilidade pelo total de anúncios daquela área. Zero aparece como `0,0%`.
-- **Habilidades: volume e presença:** seleciona as quinze habilidades mais citadas e ordena pela presença média em todas as áreas. As colunas mostram essa média; a linha mostra vagas com a habilidade. Vagas sem habilidades entram na base e áreas sem menção entram com zero. Os limites e as divisões dos eixos mudam com os valores.
+- **Habilidades: volume e presença:** seleciona as vinte habilidades mais citadas e ordena pela presença média em todas as áreas. As colunas mostram essa média; a linha mostra vagas com a habilidade. Vagas sem habilidades entram na base e áreas sem menção entram com zero. Os limites e as divisões dos eixos mudam com os valores.
 
 Esses gráficos são recalculados com a base atual. Enriquecer uma descrição pode mudar um dia antigo do gráfico. Rodadas 1 e 2 preservam os SVG já publicados.
 
