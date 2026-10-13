@@ -8,7 +8,7 @@ O recorte padrão inclui júnior, estágio, trainee e aprendiz, conforme `senior
 
 O filtro de relevância usa `tech_gate`, em `areas.yml`. Primeiro verifica exclusões do título e combinações de título e descrição. Depois procura sinais de tecnologia. O título aceita sinais mais amplos; a descrição exige evidências mais específicas.
 
-Isso reduz casos como qualidade industrial, funções comerciais e redes de água. As regras não conseguem antecipar todos os anúncios mal escritos. Uma vaga com uma habilidade, como Excel, não é necessariamente uma vaga de TI.
+Foram adicionadas exclusões para casos observados de qualidade industrial, funções comerciais e redes de água. São correções registradas, não uma lista de falhas atuais. Uma vaga com uma habilidade, como Excel, não é necessariamente uma vaga de TI.
 
 ## Área técnica
 
@@ -49,7 +49,7 @@ As restrições evitam, por exemplo, atribuir Node.js apenas porque o texto cita
 
 Na Jobbol, a seção técnica Observações é preservada antes dos benefícios. Isso evita perder requisitos adicionais no corte de seções.
 
-Uma vaga sem vínculo pode ter texto incompleto, termos fora do vocabulário ou nenhum requisito identificável. Esse resultado não prova que a vaga não exige habilidades.
+O texto obtido é salvo sem truncamento. O enriquecimento busca a descrição completa quando a listagem fornece apenas um resumo, mas falhas de acesso podem impedir essa recuperação. Uma vaga sem vínculo também pode usar termos fora do vocabulário ou não informar requisitos identificáveis. Esse resultado não prova que a vaga não exige habilidades.
 
 ## Deduplicação
 
@@ -95,6 +95,6 @@ Esse fallback é uma inferência, não uma confirmação do portal. Por isso, di
 
 Testes unitários verificam regras e casos conhecidos. Eles não medem a taxa de acerto em uma amostra independente de anúncios reais.
 
-Parte das regras foi ajustada após erros observados na base. Os pesos e limites atuais ainda não têm uma avaliação empírica publicada que demonstre serem os melhores. A forma e o momento dessa avaliação seguem em discussão na [issue #12](https://github.com/diasgarcia/tech-skills-br/issues/12).
+A revisão manual de casos conhecidos ajudou a corrigir regras. Falta avaliar uma amostra independente para medir a precisão dos filtros, da classificação e da extração.
 
 Consulte também [Escopo e Limitações](Escopo-e-Limitacoes).
