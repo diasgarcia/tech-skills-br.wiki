@@ -84,7 +84,9 @@ O snapshot reúne `vagas.db`, `vagas.csv` e `snapshot.json`, com hashes da mesma
 
 Uma fonte com erro pode permitir a publicação parcial das fontes saudáveis. O histórico anterior é preservado. A rodada não renova o frescor global de uma coleta completa. Após as entregas, um job final marca falha se houve erro de fonte ou anomalia alta de volume. Isso não desfaz os dados já publicados.
 
-Fonte zerada sem erro registrado e queda anormal de volume seguem o mesmo fluxo parcial. O resumo mostra a fonte e os valores observados. As publicações são tentadas antes do erro final. Esses alertas mantêm a severidade alta, mas a rodada não entra no histórico de coletas completas usado como referência.
+Fonte zerada sem erro registrado e queda anormal de volume seguem o mesmo fluxo parcial. O resumo mostra a fonte e os valores observados. As publicações são tentadas antes do erro final. Esses alertas mantêm a severidade alta, mas a rodada não é registrada como coleta completa.
+
+A queda compara a fonte com sua última rodada anterior de mesmo perfil e sem erro de consulta. Menos de 10% do volume anterior gera alerta alto; 10% ou mais não gera alerta de queda. Resultados de fontes sem erro podem ser usados mesmo se a rodada anterior foi parcial. Abler e Recrutei ficam fora desse comparativo.
 
 Coleta totalmente vazia, modalidade inválida e outros alertas altos continuam impedindo a publicação antes da importação. Consulte o resumo do Actions e `collection_metrics.json`; o estado vermelho, sozinho, não diz quais entregas concluíram.
 
