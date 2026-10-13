@@ -41,11 +41,11 @@ Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coleto
 
 O corte de três dias ocorre antes de buscar o detalhe. A descrição inclui os requisitos técnicos da seção Observações. A empresa informada pode ser um intermediário.
 
-### Anunciantes intermediários no LinkedIn
+### Anunciantes intermediários
 
-`linkedin.anunciantes_ignorados`, em `coletores.yml`, associa nomes de anunciantes às fontes próprias. A comparação usa o nome inteiro e ignora caixa e acentos. Ela não bloqueia trechos de nomes.
+`anunciantes_intermediarios`, em `coletores.yml`, associa nomes de anunciantes às fontes próprias. A lista vale para todas as fontes. A comparação usa o nome inteiro e ignora caixa e acentos. Ela não bloqueia trechos de nomes, menções ou links na descrição.
 
-A exclusão só vale quando a fonte própria está selecionada na rodada. Uma coleta apenas de LinkedIn mantém esses anúncios. A regra não apaga registros históricos e não garante a mesma cobertura nos dois portais.
+O fluxo comum aplica o filtro antes do enriquecimento e da exportação. Anúncios coletados na própria fonte são mantidos. Uma republicação só é excluída quando a fonte própria também está selecionada. Por exemplo, uma vaga da Abler na Jobbol é excluída numa rodada com as duas fontes. Uma coleta apenas de Jobbol mantém esse anúncio. Os logs e o relatório informam os descartes. A regra não apaga registros históricos e não garante a mesma cobertura nos dois portais.
 
 ## Responsabilidades do código
 

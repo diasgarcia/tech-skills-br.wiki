@@ -50,7 +50,7 @@ Coletar três vezes por dia aumenta as oportunidades de observação. A chave da
 
 As janelas móveis variam por fonte: LinkedIn usa 24 horas; InfoJobs e Jobbol usam três dias; Abler e Recrutei usam recência do sitemap no modo padrão. O teto de paginação também limita a cobertura. Na Jobbol, a data é filtrada localmente e anúncios promovidos podem ficar fora da ordem cronológica. Não há garantia de observar todas as vagas de uma janela.
 
-A exclusão de anunciantes intermediários no LinkedIn só ocorre quando a fonte própria está selecionada. Os resultados das duas fontes não são necessariamente iguais. Se a fonte própria falhar, parte dos anúncios pode não entrar naquela rodada. A regra não apaga automaticamente o histórico.
+A exclusão de anunciantes intermediários vale para todas as fontes, mas só ocorre em republicações quando a fonte própria também está selecionada. Anúncios coletados na própria fonte são mantidos. Os resultados dos portais não são necessariamente iguais. Se a fonte própria falhar, parte dos anúncios pode não entrar naquela rodada. A regra não apaga automaticamente o histórico.
 
 A localização informada pode indicar o escritório, o local de atuação ou a abrangência do anúncio. Esses significados nem sempre são separados pela fonte. A região atribuída não demonstra, por si só, onde ocorreu uma contratação. Aceitar candidatos de outras cidades não significa trabalho remoto.
 

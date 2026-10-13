@@ -78,7 +78,7 @@ python main.py --sources jobbol --terms "desenvolvedor junior" --max-pages 1 --p
 
 A descrição completa entra na coleta. Para ampliar a janela inicial, use `--jobbol-days 365`. Isso só consulta anúncios ativos disponíveis; não recupera anúncios encerrados.
 
-Na rodada padrão, as quatro buscas nativas vêm de `coletores.yml`. A exclusão de anunciantes intermediários do LinkedIn só ocorre quando a fonte própria está selecionada. Consulte [Arquitetura](Arquitetura).
+Na rodada padrão, as quatro buscas nativas vêm de `coletores.yml`. O filtro de anunciantes intermediários vale para todas as fontes. Ele exclui republicações apenas quando a fonte própria também está selecionada e mantém os anúncios coletados na própria fonte. Consulte [Arquitetura](Arquitetura).
 
 ## Consolidar a rodada
 
