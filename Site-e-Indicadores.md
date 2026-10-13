@@ -73,6 +73,10 @@ habilidades mais citadas, depois ordena esse conjunto pela presença média.
 As colunas usam o eixo percentual à esquerda. A linha usa a quantidade de
 vagas à direita. As escalas são independentes e se ajustam aos maiores valores.
 
+O notebook do Kaggle inclui os três gráficos do README e mantém as tabelas e
+os gráficos anteriores. Os gráficos são calculados com o dataset vinculado
+à execução, não com imagens prontas do site.
+
 ## Atualização e frescor
 
 Os metadados separam `gerado_em`, a geração dos arquivos, de `ultima_coleta`, a última coleta completa válida registrada.
