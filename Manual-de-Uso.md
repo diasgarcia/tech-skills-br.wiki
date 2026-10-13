@@ -165,7 +165,7 @@ python scripts/export_kaggle.py --export-only
 | report_db.py | Markdown em output e docs/relatorios/relatorio_banco_consolidado.md. |
 | export_pages_data.py | resumo.json, areas.json, tecnologias.json e vagas.json em api/web. |
 | build_pages.py | Site estático em _site. |
-| export_readme_charts.py | Dois SVG no diretório informado. |
+| export_readme_charts.py | Três SVG no diretório informado. |
 | export_kaggle.py --export-only | Um vagas.parquet local, sem upload. |
 
 `report_db.py --no-export` exibe o resumo sem gravar Markdown. `--dia AAAA-MM-DD` seleciona o dia do resumo de entradas. Ele não gera os gráficos antigos nem exporta JSON.

@@ -68,6 +68,11 @@ demanda do mercado.
 O notebook no Kaggle apresenta esse ranking em uma seção própria e mantém o
 ranking por total de citações. Os rankings podem ter líderes diferentes.
 
+O terceiro gráfico do README usa a mesma média. Ele seleciona as quinze
+habilidades mais citadas, depois ordena esse conjunto pela presença média.
+As colunas usam o eixo percentual à esquerda. A linha usa a quantidade de
+vagas à direita. As escalas são independentes e se ajustam aos maiores valores.
+
 ## Atualização e frescor
 
 Os metadados separam `gerado_em`, a geração dos arquivos, de `ultima_coleta`, a última coleta completa válida registrada.
