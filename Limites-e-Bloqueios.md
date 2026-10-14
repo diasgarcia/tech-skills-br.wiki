@@ -23,6 +23,8 @@ Os intervalos padrão ficam em `DELAYS_PADRAO`, em `scraper/config.py`. Eles val
 
 O filtro de data reduz a paginação, mas não garante duração fixa. Um termo pode ter muitas páginas. Tentativas, tempo de resposta e enriquecimento também afetam o tempo total.
 
+O LinkedIn omite `analista de integracoes junior`, conforme `linkedin.termos_excluidos` em `coletores.yml`. A busca no singular continua ativa, e as outras fontes mantêm a variante plural. O corte reduz consultas, mas não garante ausência de bloqueios.
+
 ## Tentativas e interrupções
 
 GET tem tentativas limitadas para erros de conexão e HTTP 429, 500, 502, 503 e 504. Há espera entre tentativas. POST não é repetido automaticamente.
