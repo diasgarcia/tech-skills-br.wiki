@@ -23,6 +23,12 @@ Termos são combinados com AND. Por exemplo, `qa ourinhos playwright` exige os t
 
 O explorador aplica a janela de 30 dias pela **data de publicação**, não pela data de coleta. A base completa continua no JSON e no Kaggle. A janela da interface não é a janela de busca de cada coletor.
 
+### Localidade e modalidade
+
+Quando o estado está informado, a localidade usa `Cidade, UF`. Estados por extenso e separadores diferentes recebem esse formato. A indicação `e Região` é preservada. O país redundante sai somente quando a UF é conhecida. Sem UF, mantemos a cidade e o país informado, sem inferir estado pelo nome ou pelo polo.
+
+Variações de local remoto, como `100% Home Office`, usam `Remoto`. Abrangência nacional usa `Brasil`. A lista não repete Remoto como local e modalidade. A padronização do texto não muda a regra de classificação da modalidade.
+
 ## Ver detalhes de uma vaga
 
 No computador, passar o mouse sobre o título abre um painel temporário. Ele fica ao lado ou acima/abaixo do título, sem cobrir o nome selecionado. Não tem botão X. Fecha quando o ponteiro sai do título e do painel.
