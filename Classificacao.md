@@ -10,6 +10,8 @@ O filtro de relevância usa `tech_gate`, em `areas.yml`. Primeiro verifica exclu
 
 Foram adicionadas exclusões para casos observados de qualidade industrial, funções comerciais e redes de água. São correções registradas, não uma lista de falhas atuais. Uma vaga com uma habilidade, como Excel, não é necessariamente uma vaga de TI.
 
+Suporte administrativo/comercial não é suporte de TI. Já um título como Suporte Administrativo pode descrever help desk, infraestrutura e gestão de acessos. Por isso, os títulos ambíguos exigem contexto da descrição para o descarte. Termos como N1, desenvolvimento e sistemas também podem indicar funções de inspeção, produção ou gestão industrial, não software.
+
 ## Área técnica
 
 Cada área tem palavras-chave com pesos. Na configuração atual, uma ocorrência no título vale três vezes o peso da ocorrência na descrição. O piso de classificação é 3.
@@ -87,7 +89,9 @@ Esse fallback é uma inferência, não uma confirmação do portal. Por isso, di
 
 ## Localidade, polo e região
 
-`normalize_location` reduz o aviso do Vagas.com sobre candidaturas de cidades próximas para `Cidade / UF e Região`. Quando o aviso aceita candidaturas de qualquer cidade do Brasil, mantém apenas o local de trabalho informado. Aceitar candidaturas nacionais não significa trabalho remoto.
+`normalize_location` usa `Cidade, UF` quando o estado está informado, inclusive por extenso. Mantém `e Região` nos avisos sobre cidades próximas. Sem UF, preserva a cidade e o país informado, sem inferir estado pelo nome. Variações de local remoto usam `Remoto` e de abrangência nacional usam `Brasil`.
+
+Quando o aviso aceita candidaturas de qualquer cidade do Brasil, mantém apenas o local de trabalho informado. Aceitar candidaturas nacionais não significa trabalho remoto.
 
 `geo.py` usa `locations.yml` para atribuir polos e macrorregiões. Polo é um agrupamento do projeto; não comprova o local de uma contratação.
 
