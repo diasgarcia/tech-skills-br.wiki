@@ -24,6 +24,8 @@ Exemplos das regras:
 - Suporte N1 pode indicar Service Desk / Help Desk.
 - Suporte com infraestrutura no título pode indicar Infraestrutura / Redes.
 - Um título genérico de sistemas com atividades de atendimento pode indicar Suporte Técnico. Evidência de desenvolvimento específico protege contra essa mudança.
+- Sustentação de sistemas ou aplicações no título indica Suporte Técnico, mesmo sem descrição. Essa expressão só no corpo não cria o mesmo sinal; uma área específica de desenvolvimento no título continua com prioridade.
+- Desenvolvimento de embarcados e tecnologia embarcada indicam Hardware / Eletrônica. As regras incluem variantes de singular e plural.
 
 As áreas configuradas são Data, Inteligência Artificial, Frontend, Backend, Mobile, DevOps, QA, Fullstack, Engenharia de Software, Design / UI / UX, Sistemas / ERP, Service Desk / Help Desk, Field Service / Hardware, Suporte Técnico, Infraestrutura / Redes, Segurança e Hardware / Eletrônica, além do fallback Outros/TI Geral.
 
