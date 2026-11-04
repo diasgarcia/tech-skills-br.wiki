@@ -73,4 +73,8 @@ O importador usa a identidade `(source, external_id)`. Ele preserva o ID interno
 
 O Pages recebe os JSON e os arquivos do site. O Kaggle recebe um único `vagas.parquet`. O notebook versionado em `notebooks/kaggle/` permite reenviar e executar a análise; seu código não é editado a cada coleta.
 
+O explorador carrega `api/vagas-recentes.json` somente ao abrir a aba e mantém os dados em memória até recarregar a página. A busca consulta todo o recorte; a tabela monta 50 linhas por vez e acrescenta lotes durante a rolagem. O botão “Mostrar mais vagas” também permite avançar pelo teclado. Uma falha de carregamento oferece nova tentativa na própria aba, sem bloquear os resumos e rankings.
+
+O arquivo recente é gerado em cada montagem do site. Inclui anúncios publicados no dia da geração em Brasília ou nos 29 dias anteriores. Datas ausentes e futuras ficam fora do recorte. `api/vagas.json` preserva a base completa, com os mesmos campos e endereço.
+
 Consulte a [organização do código](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/arquitetura.md) para os contratos de persistência, publicação e testes.

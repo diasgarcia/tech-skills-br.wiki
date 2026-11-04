@@ -163,7 +163,7 @@ python scripts/export_kaggle.py --export-only
 | --- | --- |
 | export_seed.py | seed/vagas.csv, exportação de compatibilidade ignorada pelo Git. |
 | report_db.py | Markdown em output e docs/relatorios/relatorio_banco_consolidado.md. |
-| export_pages_data.py | resumo.json, areas.json, tecnologias.json e vagas.json em api/web. |
+| export_pages_data.py | resumo.json, areas.json, tecnologias.json, vagas.json e vagas-recentes.json em api/web. |
 | build_pages.py | Site estático em _site. |
 | export_readme_charts.py | Três SVG no diretório informado. |
 | export_kaggle.py --export-only | Um vagas.parquet local, sem upload. |
@@ -204,9 +204,12 @@ Base: `https://diasgarcia.github.io/tech-skills-br/`.
 | api/resumo.json | Indicadores, metadados e distribuições. |
 | api/areas.json | Ranking de áreas. |
 | api/tecnologias.json | Rankings e habilidades por área. |
-| api/vagas.json | Metadados das vagas, habilidades e links; sem descrição completa. |
+| api/vagas.json | Base completa: metadados das vagas, habilidades e links; sem descrição completa. |
+| api/vagas-recentes.json | Mesmos campos, apenas anúncios publicados nos últimos 30 dias no momento da geração. |
 
 São arquivos servidos por HTTP. Não há API REST com operações de escrita, autenticação, paginação no servidor ou atualização em tempo real.
+
+Os dois arquivos de vagas contêm listas ordenadas por publicação decrescente, depois por ID decrescente. O recorte recente inclui o dia da geração em Brasília e os 29 dias anteriores; exclui datas ausentes e futuras. O recorte muda quando o site é gerado novamente. A base completa mantém também os anúncios antigos ou sem data.
 
 ```powershell
 Invoke-RestMethod https://diasgarcia.github.io/tech-skills-br/api/resumo.json
