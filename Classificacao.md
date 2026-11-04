@@ -4,7 +4,7 @@ A classificação usa o título, a descrição e os campos fornecidos pelo porta
 
 ## Senioridade e relevância
 
-O recorte padrão inclui júnior, estágio, trainee e aprendiz, conforme `seniority.yml`. O modo `--strict` descarta títulos mistos, como Júnior/Pleno. Não há preenchimento automático de senioridade ausente como Júnior.
+O recorte padrão inclui júnior, estágio, trainee e aprendiz, conforme `seniority.yml`. O título com nível declarado prevalece sobre o filtro da fonte. Sem nível declarado, o sistema usa o campo da fonte e depois sinais como N1 e nível I. Um nível explícito acima do recorte prevalece sobre esses sinais. O modo `--strict` descarta títulos mistos, como Júnior/Pleno.
 
 O filtro de relevância usa `tech_gate`, em `areas.yml`. Primeiro verifica exclusões do título e combinações de título e descrição. Depois procura sinais de tecnologia. O título aceita sinais mais amplos; a descrição exige evidências mais específicas.
 
@@ -19,6 +19,8 @@ Nos estágios de Administração e Engenharia, rotinas administrativas com EPIs 
 Cada área tem palavras-chave com pesos. Na configuração atual, uma ocorrência no título vale três vezes o peso da ocorrência na descrição. O piso de classificação é 3.
 
 Um título com evidência acima do piso restringe a disputa às áreas sinalizadas por ele. Entre essas áreas, uma evidência específica forte tem prioridade sobre categorias genéricas. Sem pontuação suficiente, a vaga recebe `Outros/TI Geral`.
+
+Algumas combinações de título e descrição dão prioridade às atividades. Um estágio com Backend no título pode receber QA quando a descrição indica foco em qualidade de software, execução de testes automatizados e criação de cenários funcionais. O fluxo verifica essas exceções após o enriquecimento.
 
 Exemplos das regras:
 
