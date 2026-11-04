@@ -10,7 +10,6 @@ A descrição obtida é salva sem truncamento. O enriquecimento busca o conteúd
 
 ### Limitações atuais
 
-- **Validação manual:** ainda não há avaliação de precisão publicada com revisão humana independente.
 - **Vocabulário:** termos ou variações não previstos podem ficar fora da extração. Ausência de habilidade registrada não prova ausência de requisito.
 - **Rótulos indisponíveis:** campos como a modalidade podem faltar na página pública. Nesses casos, o sistema usa evidências disponíveis ou mantém Não informado.
 
