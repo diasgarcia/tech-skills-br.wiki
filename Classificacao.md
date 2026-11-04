@@ -12,6 +12,8 @@ Foram adicionadas exclusões para casos observados de qualidade industrial, fun�
 
 Suporte administrativo/comercial não é suporte de TI. Já um título como Suporte Administrativo pode descrever help desk, infraestrutura e gestão de acessos. Por isso, os títulos ambíguos exigem contexto da descrição para o descarte. Termos como N1, desenvolvimento e sistemas também podem indicar funções de inspeção, produção ou gestão industrial, não software.
 
+Nos estágios de Administração e Engenharia, rotinas administrativas com EPIs e plotagens, suporte a lubrificantes e desenho de chicotes são contextos de descarte. Citar TI ou um curso de Eletrônica não muda a função descrita. As exclusões exigem título e contexto, sem bloquear atividades de redes, software ou firmware apenas pelo curso.
+
 ## Área técnica
 
 Cada área tem palavras-chave com pesos. Na configuração atual, uma ocorrência no título vale três vezes o peso da ocorrência na descrição. O piso de classificação é 3.

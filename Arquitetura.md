@@ -37,6 +37,8 @@ As janelas móveis não garantem cobertura completa. O tamanho da página, o tet
 
 A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O detalhe usa `candidatos.jobbol.com.br/vaga/{jobkey}`. O coletor não precisa de login nem de navegador.
 
+O `jobkey` da listagem permanece como identificador salvo, mesmo quando a página migra para `/vaga/{novo_id}-{slug}` e o JSON-LD usa `v{novo_id}`. O coletor valida HTTPS e domínio da Jobbol, o ID na URL final, a equivalência do título e o início do histórico de redirecionamento no endereço solicitado. Um detalhe divergente é rejeitado com diagnóstico do ID e da URL recebidos.
+
 Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
 O corte de três dias ocorre antes de buscar o detalhe. A descrição inclui os requisitos técnicos da seção Observações. A empresa informada pode ser um intermediário.
