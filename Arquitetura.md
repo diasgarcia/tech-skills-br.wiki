@@ -41,8 +41,6 @@ O `jobkey` da listagem permanece como identificador salvo, mesmo quando a págin
 
 Vagas próprias podem publicar apenas a navegação no JSON-LD. Quando o `JobPosting` está ausente, o coletor lê título, empresa, atividades, requisitos, observações e benefícios no HTML do anúncio. O ID da URL canônica passa pelas mesmas verificações de identidade, título e redirecionamento. As observações técnicas ficam antes dos benefícios para a extração de habilidades. Depois da leitura, o anúncio segue para os filtros normais de TI e nível.
 
-Um HTTP 404 no detalhe recebe uma única nova tentativa com o intervalo normal da sessão. Se a segunda tentativa falhar, o diagnóstico informa o status final e a fonte permanece parcial. Essa repetição cobre respostas que podem variar entre consultas.
-
 Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
 O corte de três dias ocorre antes de buscar o detalhe. A descrição inclui os requisitos técnicos da seção Observações. A empresa informada pode ser um intermediário.
