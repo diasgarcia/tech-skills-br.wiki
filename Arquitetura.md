@@ -29,7 +29,7 @@ Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `
 | InfoJobs | HTML da listagem e do detalhe. | Últimos três dias (`Antiguedad=2`); buscas textuais e filtros nativos de estágio, trainee e aprendiz. |
 | Abler | Sitemap e dados da página pública. | Últimas 24 horas por `lastmod`; janela ajustável com `--abler-days`. |
 | Recrutei | Sitemap e JSON-LD do detalhe. | Sitemap das últimas 24 horas; listagem de ativas com `--recrutei-full`. |
-| Jobbol | Listagem JSON e JSON-LD do detalhe público. | Últimos três dias, filtrados localmente; janela ajustável com `--jobbol-days`. |
+| Jobbol | Listagem JSON e detalhe público em JSON-LD ou HTML. | Últimos três dias, filtrados localmente; janela ajustável com `--jobbol-days`. |
 
 As janelas móveis não garantem cobertura completa. O tamanho da página, o teto de paginação e as respostas do portal também limitam a coleta.
 
@@ -38,6 +38,8 @@ As janelas móveis não garantem cobertura completa. O tamanho da página, o tet
 A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O detalhe usa `candidatos.jobbol.com.br/vaga/{jobkey}`. O coletor não precisa de login nem de navegador.
 
 O `jobkey` da listagem permanece como identificador salvo, mesmo quando a página migra para `/vaga/{novo_id}-{slug}` e o JSON-LD usa `v{novo_id}`. O coletor valida HTTPS e domínio da Jobbol, o ID na URL final, a equivalência do título e o início do histórico de redirecionamento no endereço solicitado. Um detalhe divergente é rejeitado com diagnóstico do ID e da URL recebidos.
+
+Vagas próprias podem publicar apenas a navegação no JSON-LD. Quando o `JobPosting` está ausente, o coletor lê título, empresa, atividades, requisitos, observações e benefícios no HTML do anúncio. O ID da URL canônica passa pelas mesmas verificações de identidade, título e redirecionamento. As observações técnicas ficam antes dos benefícios para a extração de habilidades. Depois da leitura, o anúncio segue para os filtros normais de TI e nível.
 
 Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
