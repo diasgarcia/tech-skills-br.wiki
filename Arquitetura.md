@@ -37,7 +37,9 @@ As janelas móveis não garantem cobertura completa. O tamanho da página, o tet
 
 A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O detalhe usa `candidatos.jobbol.com.br/vaga/{jobkey}`. O coletor não precisa de login nem de navegador.
 
-O `jobkey` da listagem permanece como identificador salvo, mesmo quando a página migra para `/vaga/{novo_id}-{slug}` e o JSON-LD usa `v{novo_id}`. O coletor valida HTTPS e domínio da Jobbol, o ID na URL final, a equivalência do título e o início do histórico de redirecionamento no endereço solicitado. Um detalhe divergente é rejeitado com diagnóstico do ID e da URL recebidos.
+O `jobkey` da listagem permanece como identificador salvo. O coletor consulta o `link` informado pela API, conferindo HTTPS, domínio e compatibilidade com `id_vaga`. O parâmetro de cidade usa `id_cidade` quando o link atual ainda não tem query. O detalhe precisa confirmar o ID e o título da listagem. A URL salva acompanha o endereço consultado.
+
+Quando o link está ausente no formato legado, o coletor consulta `/vaga/{jobkey}`. Uma migração para `/vaga/{novo_id}-{slug}` exige também o histórico de redirecionamento iniciado no endereço solicitado. Falhas HTTP registram a URL final e os redirecionamentos para apoiar o diagnóstico do caminho recebido.
 
 Vagas próprias podem publicar apenas a navegação no JSON-LD. Quando o `JobPosting` está ausente, o coletor lê título, empresa, atividades, requisitos, observações e benefícios no HTML do anúncio. O ID da URL canônica passa pelas mesmas verificações de identidade, título e redirecionamento. As observações técnicas ficam antes dos benefícios para a extração de habilidades. Depois da leitura, o anúncio segue para os filtros normais de TI e nível.
 
