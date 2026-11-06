@@ -108,9 +108,9 @@ A release reúne:
 
 Os arquivos vêm da mesma cópia consistente. Um CSV não recupera todos os estados operacionais do banco.
 
-### Kaggle
+### Parquet no Kaggle e no Hugging Face
 
-O dataset publica apenas **vagas.parquet**, com uma linha por anúncio e 16 colunas.
+O Kaggle e o Hugging Face recebem o mesmo arquivo `vagas.parquet`, com uma linha por anúncio e 16 colunas. A branch principal do Hugging Face oferece a base atual. A tag `v2026.10.27` preserva a versão de 10.099 vagas para citação. [Base atual](https://huggingface.co/datasets/diasgarcia/tech-skills-br) · [Versão de 27/10/2026](https://huggingface.co/datasets/diasgarcia/tech-skills-br/tree/v2026.10.27)
 
 | Colunas | Tipo no Parquet |
 | --- | --- |

@@ -8,6 +8,7 @@ A coleta usa dez fontes: LinkedIn, Gupy, Sólides, InfoJobs, Vagas.com, GeekHunt
 
 - [Site e API JSON](https://diasgarcia.github.io/tech-skills-br/) — rankings, filtros e detalhes dos anúncios.
 - [Dataset no Kaggle](https://www.kaggle.com/datasets/rafaeldiasgarcia/tech-skills-br) — uma linha por vaga, em Parquet.
+- [Dataset no Hugging Face](https://huggingface.co/datasets/diasgarcia/tech-skills-br) — base atual em Parquet e versões fixas para citação.
 - [Notebook no Kaggle](https://www.kaggle.com/code/rafaeldiasgarcia/tech-skills-brasil-analise-diaria) — análises e gráficos.
 - [Relatório consolidado](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/relatorios/relatorio_banco_consolidado.md) — resumo da base.
 - [Release latest](https://github.com/diasgarcia/tech-skills-br/releases/tag/latest) — banco SQLite e arquivos do mesmo snapshot.
