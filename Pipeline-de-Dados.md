@@ -68,6 +68,7 @@ sequenceDiagram
     participant F as Portais
     participant R as Release latest
     participant K as Kaggle
+    participant H as Hugging Face
     participant P as Pages
     C->>A: dispatch com origem e rodada
     A->>F: coleta com controle de qualidade
@@ -75,7 +76,11 @@ sequenceDiagram
     A->>R: baixa snapshot e valida histórico
     A->>A: importa, enriquece e reclassifica
     A->>R: publica DB, CSV e manifesto
-    A->>K: replica Parquet se os dados mudaram
+    opt Os dados mudaram
+        A->>A: exporta o Parquet uma vez
+        A->>K: publica uma versão
+        A->>H: atualiza o Parquet na main
+    end
     opt Rodada 3 ou coleta manual
         A->>A: relatório, commit e gráficos
     end

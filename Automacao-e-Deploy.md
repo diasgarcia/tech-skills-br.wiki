@@ -14,6 +14,7 @@ O input `fontes` aceita nomes separados por espaço. Vazio significa todas as fo
 | --- | --- | --- | --- |
 | Release com banco, CSV e manifesto | Sim, após validação | Sim, após validação | Sim, após validação |
 | Dataset no Kaggle | Se os dados mudaram | Se os dados mudaram | Se os dados mudaram |
+| Dataset no Hugging Face | Se os dados mudaram | Se os dados mudaram | Se os dados mudaram |
 | JSON e dados do site | Sim | Sim | Sim |
 | Relatório Markdown e gráficos do README | Não | Sim | Sim |
 | Notebook automático no Kaggle | Não | Se o dataset estiver confirmado | Não |
@@ -30,7 +31,7 @@ flowchart TD
     B --> C["Confere histórico e importa CSVs"]
     C --> D["Enriquece pendentes e reclassifica áreas"]
     D --> E["Registra a rodada e publica a release"]
-    E --> F["Exporta JSON e replica no Kaggle"]
+    E --> F["Exporta JSON e replica no Kaggle e no Hugging Face"]
     F --> G["Relatório e SVG<br>rodada 3 ou manual"]
     F --> N["Notebook<br>somente cron, rodada 3<br>e dataset confirmado"]
     G --> H["Commit do relatório, quando previsto"]
@@ -90,7 +91,9 @@ A queda compara a fonte com sua última rodada anterior de mesmo perfil e sem er
 
 Coleta totalmente vazia, modalidade inválida e outros alertas altos continuam impedindo a publicação antes da importação. Consulte o resumo do Actions e `collection_metrics.json`; o estado vermelho, sozinho, não diz quais entregas concluíram.
 
-A release é publicada antes do Kaggle. Falha de confirmação no Kaggle gera aviso e não desfaz a release. Use **Publicar Snapshot no Kaggle** para repetir só essa entrega. A confirmação verifica os bytes do Parquet em uma versão identificada.
+A release é publicada antes das réplicas. Kaggle e Hugging Face recebem o mesmo Parquet e verificam o SHA-256. Uma falha em um destino gera aviso. Use **Publicar Snapshot no Kaggle e Hugging Face** para repetir a entrega sem nova coleta.
+
+O Hugging Face mantém um único commit na branch `main`. A pipeline valida o snapshot atual e usa `--force-with-lease` nessa branch. As tags preservam versões fixas. A tag `v2026.10.27` tem 10.099 vagas e usa o Parquet da versão 191 do Kaggle.
 
 Artefatos de recuperação ficam disponíveis por sete dias nos workflows que os preservam. Localmente, mantenha `data/snapshots/<hash>/` quando houver falha de publicação.
 
@@ -100,5 +103,5 @@ O upload de vários assets não é atômico. Se ele for interrompido, pare os es
 
 - **CI:** lint e testes com Python 3.12; Node.js para os testes da interface.
 - **Enriquecimento Manual de Vagas:** revisa pendências, publica a release e o Pages. Não coleta novas listagens nem publica o dataset no Kaggle.
-- **Publicar Snapshot no Kaggle:** baixa a release validada e repete a réplica.
+- **Publicar Snapshot no Kaggle e Hugging Face:** baixa a release validada e repete a publicação nos destinos selecionados. A opção `hugging-face-v2026.10.27` envia o snapshot histórico validado.
 - **Publicar Notebook de Analise no Kaggle:** envia o código e verifica o resultado da execução no Kaggle.
