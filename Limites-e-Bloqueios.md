@@ -29,6 +29,13 @@ O LinkedIn omite `analista de integracoes junior`, conforme `linkedin.termos_exc
 
 GET tem tentativas limitadas para erros de conexão e HTTP 429, 500, 502, 503 e 504. Há espera entre tentativas. POST não é repetido automaticamente.
 
+Dois HTTP 429 seguidos interrompem as chamadas da sessão daquela fonte.
+Se o `Retry-After` pedir mais de 30 segundos de espera, a sessão para já
+no primeiro 429. Uma espera menor é respeitada na nova tentativa.
+Os anúncios recebidos são preservados. O log informa os termos restantes
+que ficaram sem consulta, e as outras fontes continuam. A próxima rodada
+inicia uma sessão nova.
+
 No enriquecimento, um bloqueio pode interromper o lote daquela fonte. Os motivos aparecem no diagnóstico. Vagas não resolvidas podem ser revistas em outra rodada, conforme os critérios de seleção.
 
 Uma resposta 200 pode conter uma página vazia, um bloqueio ou uma estrutura diferente da esperada. Isso não deve ser interpretado automaticamente como ausência de vagas. Falhas de contrato precisam ser registradas.
