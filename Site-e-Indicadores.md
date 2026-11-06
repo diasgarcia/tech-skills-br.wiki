@@ -93,7 +93,7 @@ Os gráficos do README e o relatório têm calendário próprio. Consulte [Autom
 
 ## Interface e segurança
 
-O site mantém o estilo escuro e a navegação adaptada ao celular. As tabelas longas têm rolagem interna. O rodapé mantém links para GitHub e Kaggle.
+O site mantém o estilo escuro e a navegação adaptada ao celular. As tabelas longas têm rolagem interna. O rodapé mantém links para GitHub, Kaggle e Hugging Face.
 
 Os textos dos anúncios são inseridos como texto, não como HTML executável. Os links externos aceitam HTTP ou HTTPS e usam proteção para abertura em nova aba. Dados ausentes recebem uma indicação explícita, sem inventar informações.
 
@@ -101,7 +101,7 @@ Os textos dos anúncios são inseridos como texto, não como HTML executável. O
 
 O Google Analytics só carrega após o visitante aceitar a medição. Recusar não limita o uso do site. O botão Privacidade no rodapé permite mudar a escolha, salva neste navegador por até 180 dias.
 
-Os eventos próprios registram a aba selecionada (`select_tab`) e cliques nos links de vagas, GitHub e Kaggle (`click_resource`). Eles não enviam o texto das buscas nem dados dos anúncios. Recursos de publicidade ficam desativados. Os cookies desta integração usam prefixo e caminho próprios para não misturar o site com o portfólio.
+Os eventos próprios registram a aba selecionada (`select_tab`) e cliques nos links de vagas, GitHub, Kaggle e Hugging Face (`click_resource`). Eles não enviam o texto das buscas nem dados dos anúncios. Recursos de publicidade ficam desativados. Os cookies desta integração usam prefixo e caminho próprios para não misturar o site com o portfólio.
 
 Ao revogar a autorização, a integração bloqueia novos eventos, remove seus cookies e recarrega a página. A medição fica desativada em localhost e fora do endereço publicado do projeto.
 
