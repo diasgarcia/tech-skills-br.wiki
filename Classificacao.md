@@ -47,11 +47,19 @@ O extrator aplica estas regras:
 - Normaliza caixa e acentos, mas preserva `#` e `+` para distinguir C#, C++ e C.
 - Usa limites de palavras. Um alias não deve casar dentro de outra palavra.
 - Aliases com `~` exigem caixa exata. Os demais podem casar sem distinguir caixa.
+- Aceita padrões de frase no vocabulário. A maioria usa o texto normalizado. Alguns preservam a pontuação para distinguir uma sigla isolada de parte de um nome ou valor, como JS em Node.js e R em R$.
 - Ignora URLs e e-mails como evidência de habilidade.
-- Usa `secoes_descarte.yml` para separar conteúdo técnico de seções finais de benefícios e termos.
+- Usa `secoes_descarte.yml` para ignorar blocos de benefícios e termos. Um novo título de requisitos, atividades ou diferenciais retoma a leitura, inclusive depois de Informações adicionais.
+- Confere os títulos de seção no texto original. Palavras como atividades no meio de uma frase sobre benefícios não retomam a extração.
+- Reinsere separadores em rótulos conhecidos que o HTML deixou colados ao texto, como em `remotoNoções de ITIL`.
+- Exclui os nomes de cursos nas declarações de formação acadêmica. Uma menção técnica independente no título, nos requisitos ou nas atividades continua válida.
 - Usa `contextos_descarte.yml` para excluir contextos específicos, inclusive restrições de sufixo de aliases.
 
 As restrições evitam, por exemplo, atribuir Node.js apenas porque o texto cita Node-RED. O ajuste não deve impedir Node.js quando ambos aparecem de forma independente.
+
+Uma menção a API REST ou RESTful gera apenas a habilidade API REST. APIs exige uma menção genérica independente no anúncio. Web API, por si só, conta como APIs.
+
+Os aliases de suporte reconhecem atividades descritas diretamente, como triagem de chamados, primeiro nível de atendimento, criação de contas e manutenção de notebooks. A extração distingue uma tecnologia de um termo mais amplo. SQL Server exige uma menção independente a SQL para gerar os dois vínculos. O mesmo vale para Windows Server e Windows. O vínculo com VMware exige uma menção a VMware ou a seus produtos, como ESXi, vSphere e vCenter.
 
 Na Jobbol, a seção técnica Observações é preservada antes dos benefícios. Isso evita perder requisitos adicionais no corte de seções.
 
@@ -101,8 +109,8 @@ Quando o aviso aceita candidaturas de qualquer cidade do Brasil, mantém apenas 
 
 ## Validação
 
-Testes unitários verificam regras e casos conhecidos. A revisão manual avaliou 370 anúncios selecionados aleatoriamente entre os aceitos na release `v2026.10.27`. A conferência comparou o título e a descrição com o enquadramento no escopo de TI e o registro das habilidades.
+Testes unitários verificam regras e casos conhecidos. A medição da extração usa 370 anúncios da release `v2026.10.27`. O micro-F1 e os dados por vaga estão na [validação da extração](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/validacao/validacao.md).
 
-A revisão encontrou 11 anúncios com erro, ou **2,97% da amostra**. Sete citavam habilidades ausentes do catálogo e quatro estavam fora do escopo de TI. Cada anúncio com erro foi contado uma vez. O método e as fichas estão na [validação manual](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/validacao/validacao.md).
+A revisão manual encontrou 11 anúncios com erro, ou **2,97% da amostra**. Sete citavam habilidades ausentes do catálogo e quatro estavam fora do escopo de TI. Cada anúncio com erro foi contado uma vez. O método e as fichas estão na [revisão manual](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/validacao/revisao-manual.md).
 
 Consulte também [Escopo e Limitações](Escopo-e-Limitacoes).
