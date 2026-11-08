@@ -163,7 +163,7 @@ python scripts/export_kaggle.py --export-only
 | --- | --- |
 | export_seed.py | seed/vagas.csv, exportação de compatibilidade ignorada pelo Git. |
 | report_db.py | Markdown em output e docs/relatorios/relatorio_banco_consolidado.md. |
-| export_pages_data.py | resumo.json, areas.json, tecnologias.json e vagas.json em api/web. |
+| export_pages_data.py | resumo.json, areas.json, tecnologias.json, vagas.json e vagas-recentes.json em api/web. |
 | build_pages.py | Site estático em _site. |
 | export_readme_charts.py | Três SVG no diretório informado. |
 | export_kaggle.py --export-only | Um vagas.parquet local, sem upload. |
@@ -204,12 +204,15 @@ Base: `https://diasgarcia.github.io/tech-skills-br/`.
 | api/resumo.json | Indicadores, metadados e distribuições. |
 | api/areas.json | Ranking de áreas. |
 | api/tecnologias.json | Rankings e habilidades por área. |
-| api/vagas.json | Metadados das vagas, habilidades e links; sem descrição completa. |
+| api/vagas.json | Base completa de anúncios com metadados, habilidades e links. |
+| api/vagas-recentes.json | Anúncios publicados no dia da geração e nos 29 dias anteriores, com os mesmos campos de vagas.json. |
+
+`GET /api/vagas-recentes.json` retorna uma lista de anúncios da publicação mais recente para a mais antiga. O recorte usa a data de publicação e considera o dia da geração em Brasília. Anúncios sem data ou com data futura ficam fora desse arquivo.
 
 São arquivos servidos por HTTP. Não há API REST com operações de escrita, autenticação, paginação no servidor ou atualização em tempo real.
 
 ```powershell
-Invoke-RestMethod https://diasgarcia.github.io/tech-skills-br/api/resumo.json
+Invoke-RestMethod https://diasgarcia.github.io/tech-skills-br/api/vagas-recentes.json
 ```
 
 ```python

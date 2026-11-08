@@ -125,7 +125,7 @@ Categorias preservam os rótulos e comprimem valores repetidos. Não são um ENU
 
 ### API JSON estática
 
-A API publica resumo, áreas, tecnologias e vagas. Em `vagas.json`, `tecnologias` é uma lista de nomes. A data de publicação usa `DD/MM/AAAA` ou nulo.
+A API publica resumo, áreas, tecnologias e vagas. `vagas.json` contém a base completa. `vagas-recentes.json` usa os mesmos campos e inclui as publicações do dia da geração em Brasília e dos 29 dias anteriores. Nos dois arquivos, `tecnologias` é uma lista de nomes. A data de publicação usa `DD/MM/AAAA` ou nulo. O recorte recente contém apenas anúncios com data dentro da janela.
 
 O JSON de vagas inclui metadados e link de origem. Não inclui a descrição completa nem os estados internos do enriquecimento.
 

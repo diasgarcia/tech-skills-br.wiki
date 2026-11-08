@@ -10,7 +10,7 @@ O [site](https://diasgarcia.github.io/tech-skills-br/) mantém o mesmo conjunto 
 | Ranking de Habilidades | Habilidades do vocabulário, contagens, grupos e percentuais. |
 | Explorador por Área | Habilidades registradas na área selecionada. |
 | Explorador de Vagas | Anúncios publicados nos últimos 30 dias, busca e filtro de modalidade. |
-| Endpoints da API JSON | Links para os quatro arquivos públicos. |
+| Endpoints da API JSON | Links para os cinco arquivos públicos. |
 | Sobre | Descrição direta do projeto e de seus limites. |
 
 O ranking pode incluir habilidades com zero ocorrências. Estar no vocabulário não significa ter sido encontrada na base.
@@ -21,7 +21,7 @@ A busca do explorador considera título, empresa, área, tecnologias, modalidade
 
 Termos são combinados com AND. Por exemplo, `qa ourinhos playwright` exige os três termos em algum dos campos pesquisados, desconsideradas as palavras de ligação. Prefixos de palavras permitem procurar uma empresa com parte do nome.
 
-O explorador aplica a janela de 30 dias pela **data de publicação**, não pela data de coleta. A base completa continua no JSON e no Kaggle. A janela da interface não é a janela de busca de cada coletor.
+O explorador carrega `api/vagas-recentes.json` na primeira abertura da aba. A janela inclui o dia da geração em Brasília e os 29 dias anteriores, pela **data de publicação** do anúncio. A base completa está em `api/vagas.json` e no Kaggle.
 
 ### Localidade e modalidade
 
