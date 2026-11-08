@@ -101,8 +101,8 @@ Quando o aviso aceita candidaturas de qualquer cidade do Brasil, mantém apenas 
 
 ## Validação
 
-Testes unitários verificam regras e casos conhecidos. Eles não medem a taxa de acerto em uma amostra independente de anúncios reais.
+Testes unitários verificam regras e casos conhecidos. A revisão manual avaliou 370 anúncios selecionados aleatoriamente entre os aceitos na release `v2026.10.27`. A conferência comparou o título e a descrição com o enquadramento no escopo de TI e o registro das habilidades.
 
-A revisão manual de casos conhecidos ajudou a corrigir regras. Falta avaliar uma amostra independente para medir a precisão dos filtros, da classificação e da extração.
+A revisão encontrou 11 anúncios com erro, ou **2,97% da amostra**. Sete citavam habilidades ausentes do catálogo e quatro estavam fora do escopo de TI. Cada anúncio com erro foi contado uma vez. O método e as fichas estão na [validação manual](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/validacao/validacao.md).
 
 Consulte também [Escopo e Limitações](Escopo-e-Limitacoes).
