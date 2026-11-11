@@ -16,7 +16,7 @@ A pasta `api/` contém o acesso ao banco. Ela não implementa um servidor HTTP. 
 
 Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `Job` e contadores de execução. A rodada usa uma sessão HTTP por fonte e, por padrão, consulta as fontes em paralelo.
 
-`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Essa política não garante acesso nem evita todos os bloqueios.
+`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Dois HTTP 429 seguidos interrompem a sessão da fonte. Se o servidor pedir uma espera acima de 30 segundos, a primeira resposta já interrompe a sessão. As demais fontes continuam.
 
 | Fonte | Listagem e detalhe | Recorte da coleta |
 | --- | --- | --- |
@@ -29,15 +29,15 @@ Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `
 | InfoJobs | HTML da listagem e do detalhe. | Últimos três dias (`Antiguedad=2`); buscas textuais e filtros nativos de estágio, trainee e aprendiz. |
 | Abler | Sitemap e dados da página pública. | Últimas 24 horas por `lastmod`; janela ajustável com `--abler-days`. |
 | Recrutei | Sitemap e JSON-LD do detalhe. | Sitemap das últimas 24 horas; listagem de ativas com `--recrutei-full`. |
-| Jobbol | Listagem JSON e JSON-LD do detalhe público. | Últimos três dias, filtrados localmente; janela ajustável com `--jobbol-days`. |
+| Jobbol | Listagem JSON e detalhe público em JSON-LD ou HTML. | Últimos três dias, filtrados localmente; janela ajustável com `--jobbol-days`. |
 
 As janelas móveis não garantem cobertura completa. O tamanho da página, o teto de paginação e as respostas do portal também limitam a coleta.
 
 ### Jobbol
 
-A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O detalhe usa `candidatos.jobbol.com.br/vaga/{jobkey}`. O coletor não precisa de login nem de navegador.
+A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O coletor consulta o link informado pela listagem. A consulta aceita detalhes em `candidatos.jobbol.com.br` e `www.jobbol.com.br`. Se a listagem não trouxer um link, o coletor usa `candidatos.jobbol.com.br/vaga/{jobkey}`.
 
-O `jobkey` da listagem permanece como identificador salvo, mesmo quando a página migra para `/vaga/{novo_id}-{slug}` e o JSON-LD usa `v{novo_id}`. O coletor valida HTTPS e domínio da Jobbol, o ID na URL final, a equivalência do título e o início do histórico de redirecionamento no endereço solicitado. Um detalhe divergente é rejeitado com diagnóstico do ID e da URL recebidos.
+O `jobkey` da listagem permanece como identificador salvo. Para links com o novo formato, o coletor confere HTTPS, domínio, ID e título. Se a página redireciona a partir do `jobkey`, o coletor também confere a origem do redirecionamento. Uma divergência gera um diagnóstico com o ID e a URL recebidos. Buscas da mesma rodada compartilham o resultado do detalhe, inclusive quando há falha.
 
 Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
