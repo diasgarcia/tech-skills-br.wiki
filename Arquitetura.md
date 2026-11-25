@@ -39,6 +39,8 @@ A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O c
 
 O `jobkey` da listagem permanece como identificador salvo. Para links com o novo formato, o coletor confere HTTPS, domínio, ID e título. Se a página redireciona a partir do `jobkey`, o coletor também confere a origem do redirecionamento. Uma divergência gera um diagnóstico com o ID e a URL recebidos. Buscas da mesma rodada compartilham o resultado do detalhe, inclusive quando há falha.
 
+Respostas `HTTP 410` pontuais no detalhe indicam anúncio já encerrado antes de sair do cache da listagem e são ignoradas sem erro, mantendo o cache da rodada. Se nenhum detalhe válido for obtido com ocorrência de `410`, ou se a taxa atingir pelo menos 5 casos e 20% dos detalhes consultados, o coletor registra erro. Respostas `HTTP 404` continuam gerando erro.
+
 Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
 O corte de três dias ocorre antes de buscar o detalhe. A descrição inclui os requisitos técnicos da seção Observações. A empresa informada pode ser um intermediário.
