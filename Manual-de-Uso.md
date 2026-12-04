@@ -69,7 +69,7 @@ O comando faz chamadas reais. Ele não importa vagas no SQLite nem publica dados
 
 `--no-enrich` não bloqueia toda a rede nem os detalhes necessários dos outros coletores. Os comandos atuais não usam `--no-charts`.
 
-O LinkedIn usa janela dinâmica de 8h, 12h ou 24h quando recebe `--state-db` (ou 24h por padrão). O InfoJobs usa últimos três dias. Essas janelas não são alteradas por `--max-pages`.
+O LinkedIn usa janela dinâmica de 8h, 12h ou 24h quando recebe `--state-db` (ampliando para 48h ou até 72h após um ou mais dias sem coleta saudável; sem `--state-db`, usa 24h). O InfoJobs usa últimos três dias. Essas janelas não são alteradas por `--max-pages`.
 
 ### Jobbol
 

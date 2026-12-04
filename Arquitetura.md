@@ -21,7 +21,7 @@ Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `
 | Fonte | Listagem e detalhe | Recorte da coleta |
 | --- | --- | --- |
 | Gupy | API e páginas públicas; enriquecimento quando o texto está incompleto. | Termos do projeto e limites de paginação. |
-| LinkedIn | Listagem HTML pública e detalhe público. | Brasil, janela dinâmica de 8h, 12h ou 24h (`--state-db`, voltando para 24h após falhas ou anomalias), 13 grupos booleanos `OR` (29 consultas), parada antecipada por IDs conhecidos e retomada de `unfetched_terms`; teto de 100 páginas por termo. |
+| LinkedIn | Listagem HTML pública e detalhe público. | Brasil, janela dinâmica de 8h, 12h ou 24h (`--state-db`, ampliando para 48h ou até 72h se um ou mais dias ficarem sem coleta saudável), 13 grupos booleanos `OR` (29 consultas), parada antecipada por IDs conhecidos e retomada de `unfetched_terms`; teto de 100 páginas por termo. |
 | Vagas.com | Listagem e detalhe HTML. | Termos convertidos em URLs de busca. |
 | trampos.co | API de listagem; detalhe quando necessário. | Listagem geral; os filtros locais selecionam o recorte. |
 | Sólides | API com descrição na listagem. | Área de tecnologia, filtro de júnior e buscas separadas para os demais níveis de entrada. |

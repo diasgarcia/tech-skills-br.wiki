@@ -8,7 +8,7 @@ Os intervalos padrão ficam em `DELAYS_PADRAO`, em `scraper/config.py`. Eles val
 
 | Fonte | Intervalo entre chamadas | Recorte diário |
 | --- | --- | --- |
-| LinkedIn | 1,0 s | Janela dinâmica de 8h, 12h ou 24h (`--state-db`); 13 grupos `OR` (29 consultas); parada antecipada por IDs conhecidos; teto de 100 páginas por termo. |
+| LinkedIn | 1,0 s | Janela dinâmica de 8h, 12h ou 24h (`--state-db`, ampliando para 48h/72h após dias sem coleta saudável); 13 grupos `OR` (29 consultas); parada antecipada por IDs conhecidos; teto de 100 páginas por termo. |
 | InfoJobs | 2,0 s | Últimos três dias. |
 | Vagas.com | 2,0 s | Busca por termos. |
 | Sólides | 2,0 s | Filtros nativos de área e nível. |
