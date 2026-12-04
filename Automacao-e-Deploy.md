@@ -23,21 +23,24 @@ O notebook também pode ser publicado pelo workflow manual **Publicar Notebook d
 
 ## Coleta e consolidação
 
-`daily_scraper.yml` executa este fluxo:
+`daily_scraper.yml` separa a coleta (`collect`) da consolidação (`scrape-and-update`) em runners e IPs distintos, organizados em steps atômicos e composite actions reutilizáveis (`.github/actions/`):
 
 ```mermaid
 flowchart TD
-    A["Coleta paralela<br>--no-enrich e controle de qualidade"] --> B["Baixa snapshot validado"]
-    B --> C["Confere histórico e importa CSVs"]
-    C --> D["Enriquece pendentes e reclassifica áreas"]
-    D --> E["Registra a rodada e publica a release"]
+    A["Job collect (runner 1)<br>Coleta paralela com --no-enrich e --state-db"] --> AR["Artefato da rodada<br>CSVs + collection_metrics.json"]
+    AR --> B["Job scrape-and-update (runner 2)<br>Baixa snapshot e valida qualidade"]
+    B --> C["Importa CSVs (--summary-json)"]
+    C --> D["Enriquece pendentes (LinkedIn --limit 40 --delay 2.0)<br>e reclassifica áreas"]
+    D --> E["Registra frescor e publica release latest"]
     E --> F["Exporta JSON e replica no Kaggle e no Hugging Face"]
     F --> G["Relatório e SVG<br>rodada 3 ou manual"]
     F --> N["Notebook<br>somente cron, rodada 3<br>e dataset confirmado"]
-    G --> H["Commit do relatório, quando previsto"]
-    H --> I["Monta artefato do Pages"]
-    I --> J["Confere snapshot e publica site"]
+    G --> H["Commit do relatório (commit-data)"]
+    H --> I["Monta artefato do Pages (build-pages-site)"]
+    I --> J["Job deploy-pages<br>Confere snapshot e publica site"]
 ```
+
+Ao final dos jobs `collect`, `scrape-and-update` e `enrich_manual.yml`, `scripts/workflow_summary.py` grava um resumo estruturado em Markdown no `$GITHUB_STEP_SUMMARY` com o funil da coleta, resultado por fonte, tabela de enriquecimento, status das entregas e alertas.
 
 A reextração global de habilidades não faz parte da rotina diária. Importação e enriquecimento atualizam as habilidades das vagas processadas. Uma alteração na taxonomia pode exigir uma manutenção global explícita.
 
@@ -65,13 +68,13 @@ Para regenerar os gráficos sem coletar, execute **Deploy GitHub Pages** com `at
 
 `deploy_pages.yml` publica alterações de frontend e também permite dispatch manual. Ele baixa a release, exporta os JSON e monta `_site/`.
 
-`.github/web/index.html`, CSS e JavaScript vão para a raiz. Os JSON de `api/web/` vão para `api/`. O Pages serve esses arquivos; não executa Python.
+`site/index.html`, CSS e JavaScript vão para a raiz. Os JSON gerados localmente em `site/api/` vão para `api/` no artefato `_site/`. O Pages serve esses arquivos; não executa Python.
 
 O push do bot usa `GITHUB_TOKEN` e não dispara outro workflow de push. Por isso a coleta diária faz sua própria publicação no Pages.
 
 ## Concorrência
 
-Os jobs que trabalham sobre o snapshot usam o grupo `vagas-snapshot-latest`. O deploy do Pages usa `vagas-pages-deploy`, separado. Assim, um deploy demorado não mantém a trava da coleta.
+O job de coleta usa o grupo `vagas-collect`, separado da trava do banco. Os jobs que trabalham sobre o snapshot usam o grupo `vagas-snapshot-latest`. O deploy do Pages usa `vagas-pages-deploy`, separado. Assim, nem a varredura dos portais nem um deploy demorado mantêm o banco bloqueado.
 
 Antes do deploy, o workflow compara o snapshot do artefato com a release atual. Se a base mudou, ele ignora o artefato antigo.
 
@@ -99,9 +102,10 @@ Artefatos de recuperação ficam disponíveis por sete dias nos workflows que os
 
 O upload de vários assets não é atômico. Se ele for interrompido, pare os escritores e confira os hashes antes de restaurar o mesmo snapshot. Não publique uma cópia antiga sobre uma release mais nova.
 
-## Outros workflows
+## Outros workflows e actions
 
-- **CI:** lint e testes com Python 3.12; Node.js para os testes da interface.
-- **Enriquecimento Manual de Vagas:** revisa pendências, publica a release e o Pages. Não coleta novas listagens nem publica o dataset no Kaggle.
-- **Publicar Snapshot no Kaggle e Hugging Face:** baixa a release validada e repete a publicação nos destinos selecionados. A opção `hugging-face-v2026.10.27` envia o snapshot histórico validado.
-- **Publicar Notebook de Analise no Kaggle:** envia o código e verifica o resultado da execução no Kaggle.
+- **CI (`ci.yml`):** lint (`ruff`) e testes paralelos (`pytest -n auto`) com Python 3.12; Node.js 22 para os testes da interface.
+- **Enriquecimento Manual de Vagas (`enrich_manual.yml`):** aceita `limite_linkedin` e `delay_linkedin` opcionais, revisa pendências, publica a release e o Pages. Não coleta novas listagens nem publica o dataset no Kaggle.
+- **Publicar Snapshot no Kaggle e Hugging Face (`publish_datasets.yml`):** baixa a release validada e repete a publicação nos destinos selecionados. A opção `hugging-face-v2026.10.27` envia o snapshot histórico validado.
+- **Publicar Notebook de Analise no Kaggle (`publish_kaggle_notebook.yml`):** envia o código e verifica o resultado da execução no Kaggle.
+- **Composite actions (`.github/actions/`):** `setup-python-env`, `build-pages-site`, `check-pages-snapshot`, `commit-data` e `run-kaggle-notebook` concentram etapas compartilhadas entre os workflows.

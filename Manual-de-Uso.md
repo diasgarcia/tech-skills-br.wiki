@@ -12,7 +12,7 @@ python -m venv .venv
 python -m pip install -e ".[dev,export,publish]"
 ```
 
-Para apenas coletar, basta `python -m pip install -e .`. Os grupos opcionais são `dev` para testes e lint, `export` para Parquet e `publish` para Kaggle. A publicação da release usa o GitHub CLI (`gh`) autenticado.
+Para apenas coletar, basta `python -m pip install -e .`. Os grupos opcionais são `dev` para testes e lint, `export` para Parquet e `publish` para Kaggle. A publicação da release usa o GitHub CLI (`gh`) autenticado. Também há um ambiente pronto em `.devcontainer/` (Python 3.12, Node.js 22, `gh`, `sqlite3`, `jq` e `git-lfs`) para abrir o projeto via **Reopen in Container**.
 
 ## Atualizar código e baixar o banco
 
@@ -64,11 +64,12 @@ O comando faz chamadas reais. Ele não importa vagas no SQLite nem publica dados
 | `--keep-non-tech` | Desativado | Mantém resultados que o filtro de relevância descartaria. |
 | `--no-enrich` | Desativado | Não busca detalhes do LinkedIn durante a coleta. |
 | `--quality-gate` | Desativado | Ativa as proteções de qualidade usadas na automação. |
+| `--state-db` | Nenhum | Banco SQLite existente (somente leitura) para janela dinâmica, IDs conhecidos e retomada de termos do LinkedIn. |
 | `--verbose` ou `-v` | Desativado | Habilita logs detalhados. |
 
 `--no-enrich` não bloqueia toda a rede nem os detalhes necessários dos outros coletores. Os comandos atuais não usam `--no-charts`.
 
-O LinkedIn usa últimas 24 horas. O InfoJobs usa últimos três dias. Essas janelas não são alteradas por `--max-pages`.
+O LinkedIn usa janela dinâmica de 8h, 12h ou 24h quando recebe `--state-db` (ou 24h por padrão). O InfoJobs usa últimos três dias. Essas janelas não são alteradas por `--max-pages`.
 
 ### Jobbol
 
@@ -163,7 +164,7 @@ python scripts/export_kaggle.py --export-only
 | --- | --- |
 | export_seed.py | seed/vagas.csv, exportação de compatibilidade ignorada pelo Git. |
 | report_db.py | Markdown em output e docs/relatorios/relatorio_banco_consolidado.md. |
-| export_pages_data.py | resumo.json, areas.json, tecnologias.json, vagas.json e vagas-recentes.json em api/web. |
+| export_pages_data.py | resumo.json, areas.json, tecnologias.json, vagas.json e vagas-recentes.json em site/api. |
 | build_pages.py | Site estático em _site. |
 | export_readme_charts.py | Três SVG no diretório informado. |
 | export_kaggle.py --export-only | Um vagas.parquet local, sem upload. |
@@ -189,7 +190,7 @@ Para atualizar o site ou repetir só a réplica, use os workflows descritos em [
 
 ```powershell
 python -m ruff check .
-python -m pytest -q
+python -m pytest -n auto -q
 python -m pytest --cov --cov-report=term-missing --cov-report=html
 ```
 

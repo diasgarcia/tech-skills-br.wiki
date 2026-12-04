@@ -8,7 +8,7 @@ Os intervalos padrão ficam em `DELAYS_PADRAO`, em `scraper/config.py`. Eles val
 
 | Fonte | Intervalo entre chamadas | Recorte diário |
 | --- | --- | --- |
-| LinkedIn | 1,0 s | Últimas 24 horas; teto de 100 páginas por termo. |
+| LinkedIn | 1,0 s | Janela dinâmica de 8h, 12h ou 24h (`--state-db`); 13 grupos `OR` (29 consultas); parada antecipada por IDs conhecidos; teto de 100 páginas por termo. |
 | InfoJobs | 2,0 s | Últimos três dias. |
 | Vagas.com | 2,0 s | Busca por termos. |
 | Sólides | 2,0 s | Filtros nativos de área e nível. |
@@ -23,20 +23,15 @@ Os intervalos padrão ficam em `DELAYS_PADRAO`, em `scraper/config.py`. Eles val
 
 O filtro de data reduz a paginação, mas não garante duração fixa. Um termo pode ter muitas páginas. Tentativas, tempo de resposta e enriquecimento também afetam o tempo total.
 
-O LinkedIn omite `analista de integracoes junior`, conforme `linkedin.termos_excluidos` em `coletores.yml`. A busca no singular continua ativa, e as outras fontes mantêm a variante plural. O corte reduz consultas, mas não garante ausência de bloqueios.
+O LinkedIn omite `analista de integracoes junior`, conforme `linkedin.termos_excluidos` em `coletores.yml`, e combina sinônimos e nichos em 13 grupos booleanos `OR` (`linkedin.grupos_or`), reduzindo de 48 para 29 consultas sem alterar a lista global das outras fontes. Com `--state-db`, rodadas seguintes a uma coleta saudável usam janela de 8h ou 12h e voltam automaticamente para 24h após qualquer falha ou anomalia. O corte reduz consultas, mas não garante ausência de bloqueios.
 
 ## Tentativas e interrupções
 
 GET tem tentativas limitadas para erros de conexão e HTTP 429, 500, 502, 503 e 504. Há espera entre tentativas. POST não é repetido automaticamente.
 
-Dois HTTP 429 seguidos interrompem as chamadas da sessão daquela fonte.
-Se o `Retry-After` pedir mais de 30 segundos de espera, a sessão para já
-no primeiro 429. Uma espera menor é respeitada na nova tentativa.
-Os anúncios recebidos são preservados. O log informa os termos restantes
-que ficaram sem consulta, e as outras fontes continuam. A próxima rodada
-inicia uma sessão nova.
+Ao receber `HTTP 429` na coleta, apenas a fonte afetada faz até duas pausas de cooldown de 5 minutos por sessão e tenta novamente. Na terceira ocorrência (ou quando `Retry-After` excede o teto de 5 minutos), a sessão daquela fonte é encerrada sem esperar mais. Bloqueios definitivos (`401` e `403`) não são repetidos. Os anúncios recebidos são preservados, os termos não consultados ficam registrados em `unfetched_terms` para retomada prioritária na próxima rodada, e as outras fontes continuam normalmente.
 
-No enriquecimento, um bloqueio pode interromper o lote daquela fonte. Os motivos aparecem no diagnóstico. Vagas não resolvidas podem ser revistas em outra rodada, conforme os critérios de seleção.
+No enriquecimento, o LinkedIn roda em um runner/IP separado da coleta no `daily_scraper.yml`, com lote limitado (`--limit 40 --delay 2.0`) e fila priorizada (vagas nunca tentadas primeiro, seguidas por rotação das tentativas anteriores). Um bloqueio interrompe apenas o lote daquela fonte. Os motivos aparecem no resumo da execução e no diagnóstico. Vagas não resolvidas podem ser revistas em outra rodada, conforme os critérios de seleção.
 
 Uma resposta 200 pode conter uma página vazia, um bloqueio ou uma estrutura diferente da esperada. Isso não deve ser interpretado automaticamente como ausência de vagas. Falhas de contrato precisam ser registradas.
 

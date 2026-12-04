@@ -46,7 +46,7 @@ erDiagram
     TECNOLOGIAS ||--o{ VAGA_TECNOLOGIA : "aparece em"
 ```
 
-Os tipos no diagrama expressam o significado dos campos. O SQLite armazena datas como texto e booleanos como 0 ou 1. Os modelos do SQLAlchemy fazem a conversão.
+Os tipos no diagrama expressam o significado dos campos. O SQLite armazena datas como texto ISO (`AAAA-MM-DD`) e booleanos como 0 ou 1. O acesso ao banco usa `sqlite3` puro da biblioteca padrão, com o esquema único definido em `storage/schema.sql`.
 
 ### Identidades e vínculos
 
@@ -92,7 +92,7 @@ O histórico permite comparar volumes e informar o frescor. Uma correção manua
 
 ## Migrações
 
-`api/migrations.py` controla a versão interna com `PRAGMA user_version`. Importação e manutenção aplicam as migrações necessárias. Um esquema desconhecido deve ser recusado, não recriado silenciosamente.
+`storage/migrations.py` controla a versão interna com `PRAGMA user_version`. Importação e manutenção aplicam as migrações necessárias. Um esquema desconhecido deve ser recusado, não recriado silenciosamente.
 
 Faça backup e valide a primeira migração em uma cópia. Não use `--recriar` para atualizar o esquema da base de trabalho.
 
@@ -154,24 +154,11 @@ classDiagram
         post(url)
         close()
     }
-    class Vaga {
-        id
-        source
-        external_id
-        tecnologias
-    }
-    class Tecnologia {
-        id
-        nome
-        grupo
-        vagas
-    }
     JobSource --> PoliteSession : consulta
     JobSource --> Job : produz
-    Vaga "*" -- "*" Tecnologia : vaga_tecnologia
 ```
 
-Os dez coletores implementam `JobSource`. `Job` é o objeto da coleta. `Vaga` e `Tecnologia` são modelos ORM da base consolidada. A tabela associativa não é uma classe de domínio.
+Os dez coletores implementam `JobSource` e produzem objetos `Job`. A persistência no SQLite usa SQL direto via `storage/database.py` e `storage/schema.sql`, sem camada ORM.
 
 Consulte [Arquitetura](Arquitetura) para as responsabilidades dos classificadores, scripts e workflows.
 

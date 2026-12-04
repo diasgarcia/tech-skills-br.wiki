@@ -5,23 +5,23 @@ O sistema separa coleta, processamento, persistência e publicação. Funções 
 ```mermaid
 flowchart LR
     A["Coleta<br>scraper/sources"] --> B["Processamento<br>scraper"]
-    B --> C["Persistência<br>api + SQLite"]
+    B --> C["Persistência<br>storage + SQLite"]
     C --> D["Publicação<br>scripts + workflows"]
-    D --> E["Pages e Kaggle"]
+    D --> E["Pages, Kaggle e Hugging Face"]
 ```
 
-A pasta `api/` contém o acesso ao banco. Ela não implementa um servidor HTTP. A [API pública](Manual-de-Uso) é um conjunto de arquivos estáticos.
+A pasta `storage/` contém o acesso ao banco SQLite (sem ORM). Ela não implementa um servidor HTTP. A [API pública](Manual-de-Uso) é um conjunto de arquivos estáticos.
 
 ## Coleta
 
 Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `Job` e contadores de execução. A rodada usa uma sessão HTTP por fonte e, por padrão, consulta as fontes em paralelo.
 
-`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Dois HTTP 429 seguidos interrompem a sessão da fonte. Se o servidor pedir uma espera acima de 30 segundos, a primeira resposta já interrompe a sessão. As demais fontes continuam.
+`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Em `HTTP 429`, apenas a fonte afetada faz até duas pausas de cooldown de 5 minutos e tenta novamente; na terceira ocorrência (ou quando `Retry-After` excede o teto de 5 minutos), a sessão daquela fonte é encerrada sem esperar mais. Bloqueios `401` e `403` não são repetidos. As demais fontes continuam normalmente.
 
 | Fonte | Listagem e detalhe | Recorte da coleta |
 | --- | --- | --- |
 | Gupy | API e páginas públicas; enriquecimento quando o texto está incompleto. | Termos do projeto e limites de paginação. |
-| LinkedIn | Listagem HTML pública e detalhe público. | Brasil, últimas 24 horas, ordenação pelas mais recentes; teto de 100 páginas por termo. |
+| LinkedIn | Listagem HTML pública e detalhe público. | Brasil, janela dinâmica de 8h, 12h ou 24h (`--state-db`, voltando para 24h após falhas ou anomalias), 13 grupos booleanos `OR` (29 consultas), parada antecipada por IDs conhecidos e retomada de `unfetched_terms`; teto de 100 páginas por termo. |
 | Vagas.com | Listagem e detalhe HTML. | Termos convertidos em URLs de busca. |
 | trampos.co | API de listagem; detalhe quando necessário. | Listagem geral; os filtros locais selecionam o recorte. |
 | Sólides | API com descrição na listagem. | Área de tecnologia, filtro de júnior e buscas separadas para os demais níveis de entrada. |
@@ -56,16 +56,16 @@ O fluxo comum aplica o filtro antes do enriquecimento e da exportação. Anúnci
 | Componente | Responsabilidade |
 | --- | --- |
 | `main.py`, `config.py` e `rules/` | Opções de execução, configuração e vocabulários. |
-| `sources/` e `http_client.py` | Consulta e interpretação das fontes. |
-| `pipeline.py` e `progress.py` | Coordenação da coleta e progresso. |
-| `dedupe.py`, `classifier.py`, `seniority.py`, `skills.py` e `geo.py` | Identidade, filtros e classificação. |
+| `sources/` e `http_client.py` | Consulta, parsers de página de detalhe e transporte HTTP. |
+| `pipeline.py`, `progress.py` e `linkedin_state.py` | Coordenação da coleta, progresso e planejamento incremental do LinkedIn. |
+| `dedupe.py`, `classifier.py`, `seniority.py`, `workplace.py`, `text.py`, `skills.py` e `geo.py` | Identidade, filtros, modalidade e classificação. |
 | `checkpoints.py` | Preservação das coletas incrementais que usam checkpoint. |
-| `quality.py` e `collection_health.py` | Alertas, histórico e frescor da coleta. |
-| `api/database.py`, `models.py` e `migrations.py` | Conexões SQLite, modelos e migrações. |
+| `quality.py` e `collection_health.py` | Alertas, funil de métricas, histórico e frescor da coleta. |
+| `storage/database.py`, `schema.sql` e `migrations.py` | Conexões `sqlite3` puras, esquema único e migrações. |
 | Scripts de importação e enriquecimento | Consolidação de vagas e atualização dos vínculos de habilidades. |
-| `api/snapshots.py` e `scripts/release_snapshot.py` | Preparação, validação e publicação de snapshots. |
-| Exportadores e `build_pages.py` | CSV, Markdown, JSON, SVG, Parquet e artefato do site. |
-| `.github/web/` | HTML, CSS e JavaScript do site estático. |
+| `storage/snapshots.py` e `scripts/release_snapshot.py` | Preparação, validação e publicação de snapshots. |
+| Exportadores, `build_pages.py` e `workflow_summary.py` | CSV, Markdown, JSON, SVG, Parquet, artefato do site e resumos de execução no Actions. |
+| `site/` | HTML, CSS e JavaScript do site estático. |
 
 ## Persistência e consumo
 
