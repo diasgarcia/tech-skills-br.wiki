@@ -16,7 +16,7 @@ A pasta `storage/` contém o acesso ao banco SQLite (sem ORM). Ela não implemen
 
 Cada fonte implementa o contrato de `JobSource`. Os coletores produzem objetos `Job` e contadores de execução. A rodada usa uma sessão HTTP por fonte e, por padrão, consulta as fontes em paralelo.
 
-`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Em `HTTP 429`, apenas a fonte afetada faz até duas pausas de cooldown de 5 minutos e tenta novamente; na terceira ocorrência (ou quando `Retry-After` excede o teto de 5 minutos), a sessão daquela fonte é encerrada sem esperar mais. Bloqueios `401` e `403` não são repetidos. As demais fontes continuam normalmente.
+`PoliteSession` aplica intervalo entre requisições, timeout e tentativas limitadas. GET pode repetir erros de conexão e respostas 429, 500, 502, 503 e 504. POST não tem repetição automática. Nas demais fontes, em `HTTP 429`, apenas a fonte afetada faz até duas pausas de cooldown de 5 minutos e tenta novamente; na terceira ocorrência (ou quando `Retry-After` excede o teto de 5 minutos), a sessão daquela fonte é encerrada sem esperar mais. No LinkedIn (delay padrão de `2,0 s`), a sessão usa backoff curto para tolerar `429` intermitentes por página e só interrompe após 5 requisições consecutivas em `429` (ou se `Retry-After` exceder o limite), seguindo o mesmo teto no enriquecimento. Bloqueios `401` e `403` não são repetidos. As demais fontes continuam normalmente.
 
 | Fonte | Listagem e detalhe | Recorte da coleta |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ A listagem usa `candidatos.jobbol.com.br/assets/php/buscar-vagas-redis.php`. O c
 
 O `jobkey` da listagem permanece como identificador salvo. Para links com o novo formato, o coletor confere HTTPS, domínio, ID e título. Se a página redireciona a partir do `jobkey`, o coletor também confere a origem do redirecionamento. Uma divergência gera um diagnóstico com o ID e a URL recebidos. Buscas da mesma rodada compartilham o resultado do detalhe, inclusive quando há falha.
 
-Respostas `HTTP 410` pontuais no detalhe indicam anúncio já encerrado antes de sair do cache da listagem e são ignoradas sem erro, mantendo o cache da rodada. Se nenhum detalhe válido for obtido com ocorrência de `410`, ou se a taxa atingir pelo menos 5 casos e 20% dos detalhes consultados, o coletor registra erro. Respostas `HTTP 404` continuam gerando erro.
+Respostas `HTTP 410` pontuais no detalhe indicam anúncio já encerrado antes de sair do cache da listagem e são ignoradas sem erro, mantendo o cache da rodada. Se nenhum detalhe válido for obtido com ocorrência de `410`, ou se a taxa atingir pelo menos 5 casos e 20% dos detalhes consultados, o coletor registra erro. O mesmo critério vale para registros malformados pontuais na listagem (sem `jobkey` numérico ou `CARGO` válido): casos isolados são ignorados com aviso e diagnóstico no log, registrando erro quando nenhum registro válido vem ou quando a taxa atinge pelo menos 5 casos e 20% da listagem. Respostas `HTTP 404` continuam gerando erro.
 
 Na rodada padrão, as buscas de TI, estágio, trainee e aprendiz vêm de `coletores.yml`. Termos personalizados usam a busca por cargo. A listagem pede ordem decrescente de data. Anúncios promovidos podem aparecer fora dessa ordem. Por isso, uma vaga antiga não encerra a paginação.
 
