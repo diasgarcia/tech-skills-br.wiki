@@ -11,7 +11,7 @@ A descrição obtida é salva sem truncamento. O enriquecimento busca o conteúd
 ### Limitações atuais
 
 - **Vocabulário:** termos ou variações não previstos podem ficar fora da extração. Ausência de habilidade registrada não prova ausência de requisito.
-- **Rótulos indisponíveis:** campos como a modalidade podem faltar na página pública. Nesses casos, o sistema usa evidências disponíveis ou mantém Não informado.
+- **Rótulos indisponíveis:** campos como a modalidade podem faltar na página pública. No LinkedIn, os rótulos oficiais são complementados periodicamente por um script local com login em conta da plataforma; quando ausentes mesmo na página autenticada, o sistema mantém a inferência disponível (`workplace_declared = 0`) ou `Não informado`.
 
 ### Ameaças à validade
 

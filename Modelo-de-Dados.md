@@ -61,9 +61,9 @@ O banco viaja entre rodadas como asset da release. Os IDs não são recriados a 
 
 ## Modalidade declarada
 
-`workplace_type` guarda Presencial, Remoto, Híbrido ou Não informado. `workplace_declared` registra se há um campo oficial reconhecido ou uma correção conferida no portal.
+`workplace_type` guarda Presencial, Remoto, Híbrido ou Não informado. `workplace_declared` registra se há um campo oficial reconhecido (na coleta ou na revisão local autenticada do LinkedIn) ou uma correção conferida no portal.
 
-Uma modalidade inferida do texto não equivale ao rótulo oficial. No LinkedIn, essa distinção permite preservar o campo declarado ao reavaliar o histórico.
+Uma modalidade inferida do texto não equivale ao rótulo oficial (`workplace_declared = 0`). No LinkedIn, essa distinção permite preservar o campo declarado ao reavaliar o histórico e manter a inferência como fallback quando a página autenticada não informa rótulo.
 
 ## Enriquecimento e disponibilidade
 

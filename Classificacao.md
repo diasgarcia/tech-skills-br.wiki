@@ -87,11 +87,16 @@ O campo oficial do portal tem prioridade. `workplace_declared` distingue modalid
 
 ### LinkedIn
 
-Quando o rótulo oficial está disponível e foi reconhecido, ele é preservado. O HTML público sem login nem sempre contém o mesmo bloco mostrado na página autenticada.
-
-Sem rótulo, o sistema usa o título, uma modalidade explícita no local e declarações do texto. Reconhece padrões de regime remoto, presencial, híbrido e escalas mistas. Na falta de evidência, salva `Não informado`. Uma cidade, sozinha, não torna a vaga presencial no LinkedIn.
+Na coleta automática (HTML público, sem login), o rótulo oficial de modalidade frequentemente não aparece. Quando disponível, ele é salvo com `workplace_declared = 1`; na ausência dele, o sistema usa o título, uma modalidade explícita no local e declarações do texto (`workplace_declared = 0`). Na falta de evidência, salva `Não informado`. Uma cidade, sozinha, não torna a vaga presencial no LinkedIn.
 
 Atividades como “suporte remoto e presencial aos colaboradores” não definem o regime do trabalhador. Benefícios de home office e contextos técnicos, como nuvem híbrida, também não devem definir a modalidade.
+
+Para recuperar os rótulos oficiais que só aparecem na página autenticada, as modalidades do LinkedIn são revisadas periodicamente por um **script executado localmente** (fora do repositório), que exige **login em uma conta do LinkedIn**:
+
+- **Seleção:** busca vagas do LinkedIn ainda sem rótulo oficial (`workplace_declared = 0`), priorizando `Não informado` e depois revisando as inferidas por texto.
+- **Rótulo encontrado:** grava o valor oficial (`Presencial`, `Híbrido` ou `Remoto`) em `workplace_type` e marca `workplace_declared = 1`, sobrescrevendo qualquer inferência anterior divergente.
+- **Sem rótulo oficial:** não altera o banco principal — a vaga mantém a inferência por texto (ou `Não informado`) com `workplace_declared = 0` — e fica registrada em um controle local para ser pulada nas próximas execuções.
+- **Publicação:** o banco atualizado é publicado na release para refletir no painel e nos datasets.
 
 ### Outras fontes
 
