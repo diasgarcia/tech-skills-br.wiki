@@ -6,7 +6,12 @@ O projeto identifica habilidades citadas em anúncios de estágio, trainee, apre
 
 Os links permitem conferir a origem dos dados. O projeto não intermedeia candidaturas ou contratações.
 
-A descrição obtida é salva sem truncamento. O enriquecimento busca o conteúdo completo quando a fonte está acessível.
+A descrição obtida é salva sem truncamento no corpus bruto interno. O enriquecimento busca o conteúdo completo quando a fonte está acessível.
+
+### Governança e acesso aos dados
+
+- **Dados derivados públicos:** o painel web, a API JSON estática, a release pública `v2026.10.27` e os datasets em Parquet no Kaggle e no Hugging Face contêm apenas dados derivados (15 colunas estruturadas com metadados e habilidades extraídas), sem redistribuir o texto integral das descrições (`description`).
+- **Corpus bruto sob acesso controlado:** o banco SQLite completo (`vagas.db`, incluindo `description`) é mantido em repositório privado para fins de auditoria e pesquisa. Pesquisadores interessados em reprodutibilidade ou re-extração podem solicitar acesso acadêmico mediante assinatura de termo de confidencialidade e uso de dados (NDA) pelo e-mail `272207@unifio.edu.br`.
 
 ### Limitações atuais
 

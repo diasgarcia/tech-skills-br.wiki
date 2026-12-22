@@ -1,6 +1,6 @@
 # Modelo de dados
 
-O SQLite tem três tabelas principais e uma tabela de histórico operacional. A release guarda o banco completo. As exportações públicas não incluem todos os campos internos.
+O SQLite tem três tabelas principais e uma tabela de histórico operacional. A release operacional privada guarda o banco completo (corpus bruto sob acesso controlado). As exportações públicas (API JSON e Parquet no Kaggle/Hugging Face) incluem apenas dados derivados, sem a coluna `description` e sem campos internos.
 
 ## Tabelas principais
 
@@ -98,30 +98,30 @@ Faça backup e valide a primeira migração em uma cópia. Não use `--recriar` 
 
 ## Formatos publicados
 
-### Release latest
+### Release operacional (`latest`, acesso controlado)
 
-A release reúne:
+Mantida no repositório privado configurado em `SNAPSHOT_REPO`, a release reúne:
 
-- `vagas.db`: banco completo, incluindo estados internos e histórico.
+- `vagas.db`: banco completo (corpus bruto com `description`, estados internos e histórico).
 - `vagas.csv`: exportação de compatibilidade.
 - `snapshot.json`: identificador, origem e hashes dos arquivos.
 
-Os arquivos vêm da mesma cópia consistente. Um CSV não recupera todos os estados operacionais do banco.
+Os arquivos vêm da mesma cópia consistente. Um CSV não recupera todos os estados operacionais do banco. O acesso acadêmico ao corpus bruto completo pode ser solicitado mediante assinatura de termo de confidencialidade e uso de dados (NDA) pelo e-mail `272207@unifio.edu.br`.
 
 ### Parquet no Kaggle e no Hugging Face
 
-O Kaggle e o Hugging Face recebem o mesmo arquivo `vagas.parquet`, com uma linha por anúncio e 16 colunas. A branch principal do Hugging Face oferece a base atual. A tag `v2026.10.27` preserva a versão de 10.099 vagas para citação. [Base atual](https://huggingface.co/datasets/diasgarcia/tech-skills-br) · [Versão de 27/10/2026](https://huggingface.co/datasets/diasgarcia/tech-skills-br/tree/v2026.10.27)
+O Kaggle e o Hugging Face recebem o mesmo arquivo derivado `vagas.parquet`, com uma linha por anúncio e **15 colunas** (sem o texto bruto `description`). A branch principal do Hugging Face oferece a base atual. A tag `v2026.10.27` (também disponível na [release pública `v2026.10.27`](https://github.com/diasgarcia/tech-skills-br/releases/tag/v2026.10.27)) preserva a versão derivada de 10.099 vagas para citação. [Base atual](https://huggingface.co/datasets/diasgarcia/tech-skills-br) · [Versão de 27/10/2026](https://huggingface.co/datasets/diasgarcia/tech-skills-br/tree/v2026.10.27)
 
 | Colunas | Tipo no Parquet |
 | --- | --- |
 | source, area, seniority, workplace_type, regiao | Texto com codificação de categorias. |
-| external_id, title, company, skills, location, polo, description, url, search_term | Texto. |
+| external_id, title, company, skills, location, polo, url, search_term | Texto. |
 | published_date | Data (`date32`). |
 | enrich_encerrada | Booleano. |
 
 `skills` é texto, com nomes separados por `; `. Não é uma lista aninhada. Sem vínculos, o valor pode ser nulo. Para contar habilidades individualmente, o notebook separa os nomes e expande os registros apenas durante a análise.
 
-Categorias preservam os rótulos e comprimem valores repetidos. Não são um ENUM rígido. Os campos internos, o ID do SQLite e as tabelas normalizadas não são publicados nesse Parquet.
+Categorias preservam os rótulos e comprimem valores repetidos. Não são um ENUM rígido. O texto bruto `description`, os campos internos, o ID do SQLite e as tabelas normalizadas não são publicados nesse Parquet.
 
 ### API JSON estática
 

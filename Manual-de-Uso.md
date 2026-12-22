@@ -23,7 +23,7 @@ git pull --ff-only origin main
 python scripts/release_snapshot.py download --allow-legacy
 ```
 
-O download valida o snapshot e registra sua origem em `data/snapshot-base.json`. `--allow-legacy` aceita releases antigas sem manifesto; não desativa a validação quando há manifesto.
+O download consulta o repositório privado de snapshots configurado em `SNAPSHOT_REPO` (via `gh` autenticado ou `SNAPSHOT_REPO_TOKEN`), valida o snapshot e registra sua origem em `data/snapshot-base.json`. `--allow-legacy` aceita releases antigas sem manifesto; não desativa a validação quando há manifesto. Para usuários externos, o dataset derivado (15 colunas em Parquet, sem `description`) fica público no Kaggle e no Hugging Face; o corpus bruto completo (`vagas.db`) pode ser solicitado para fins acadêmicos mediante assinatura de termo de confidencialidade e uso de dados (NDA) pelo e-mail `272207@unifio.edu.br`.
 
 Os comandos de banco aceitam `--db`. Sem essa opção, a resolução usa `DATABASE_URL`, depois `VAGAS_DB` e, por fim, `data/vagas.db`. Leitores e comandos de manutenção exigem um banco existente.
 

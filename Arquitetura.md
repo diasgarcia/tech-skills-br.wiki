@@ -69,10 +69,10 @@ O fluxo comum aplica o filtro antes do enriquecimento e da exportação. Anúnci
 
 ## Persistência e consumo
 
-O banco local padrão é `data/vagas.db`. A release `latest` transporta o banco entre rodadas. Não há recriação diária pelo CSV.
+O banco local padrão é `data/vagas.db`. A release operacional `latest` (mantida no repositório privado configurado em `SNAPSHOT_REPO`) transporta o banco bruto entre rodadas. Não há recriação diária pelo CSV.
 
 O importador usa a identidade `(source, external_id)`. Ele preserva o ID interno e descrições válidas quando o novo texto está vazio ou truncado. Os vínculos de habilidades usam o título e a descrição que ficaram salvos.
 
-O Pages recebe os JSON e os arquivos do site. O Kaggle recebe um único `vagas.parquet`. O notebook versionado em `notebooks/kaggle/` permite reenviar e executar a análise; seu código não é editado a cada coleta.
+O Pages recebe os JSON e os arquivos do site Angular. O Kaggle e o Hugging Face recebem um único `vagas.parquet` derivado (15 colunas, sem `description`). O corpus bruto completo (`vagas.db`) é mantido sob acesso controlado para fins acadêmicos mediante solicitação e assinatura de NDA (`272207@unifio.edu.br`). O notebook versionado em `notebooks/kaggle/` permite reenviar e executar a análise; seu código não é editado a cada coleta.
 
 Consulte a [organização do código](https://github.com/diasgarcia/tech-skills-br/blob/main/docs/arquitetura.md) para os contratos de persistência, publicação e testes.

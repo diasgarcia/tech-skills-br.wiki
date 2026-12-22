@@ -27,12 +27,12 @@ O notebook também pode ser publicado pelo workflow manual **Publicar Notebook d
 
 ```mermaid
 flowchart TD
-    A["Job collect (runner 1)<br>Coleta paralela com --no-enrich e --state-db"] --> AR["Artefato da rodada<br>CSVs + collection_metrics.json"]
-    AR --> B["Job scrape-and-update (runner 2)<br>Baixa snapshot e valida qualidade"]
+    A["Job collect (runner 1)<br>Coleta paralela com --no-enrich e --state-db"] --> AR["Artefato da rodada<br>CSVs criptografados + collection_metrics.json"]
+    AR --> B["Job scrape-and-update (runner 2)<br>Descriptografa CSVs, baixa snapshot privado e valida qualidade"]
     B --> C["Importa CSVs (--summary-json)"]
     C --> D["Enriquece pendentes (LinkedIn --limit 40 --delay 2.0)<br>e reclassifica áreas"]
-    D --> E["Registra frescor e publica release latest"]
-    E --> F["Exporta JSON e replica no Kaggle e no Hugging Face"]
+    D --> E["Registra frescor e publica release latest (privada)"]
+    E --> F["Exporta JSON e Parquet derivado (sem description)<br>no Kaggle e no Hugging Face"]
     F --> G["Relatório e SVG<br>rodada 3 ou manual"]
     F --> N["Notebook<br>somente cron, rodada 3<br>e dataset confirmado"]
     G --> H["Commit do relatório (commit-data)"]
@@ -96,9 +96,9 @@ Coleta totalmente vazia, modalidade inválida e outros alertas altos continuam i
 
 A release é publicada antes das réplicas. Kaggle e Hugging Face recebem o mesmo Parquet e verificam o SHA-256. Uma falha em um destino gera aviso. Use **Publicar Snapshot no Kaggle e Hugging Face** para repetir a entrega sem nova coleta.
 
-O Hugging Face mantém um único commit na branch `main`. A pipeline valida o snapshot atual e usa `--force-with-lease` nessa branch. As tags preservam versões fixas. A tag `v2026.10.27` tem 10.099 vagas e usa o Parquet da versão 191 do Kaggle.
+O Hugging Face mantém um único commit na branch `main`. A pipeline valida o snapshot atual no repositório privado (`SNAPSHOT_REPO`) e usa `--force-with-lease` nessa branch. As tags preservam versões fixas. A tag `v2026.10.27` tem 10.099 vagas e usa o `vagas.parquet` derivado (15 colunas, sem `description`) da release pública `v2026.10.27`.
 
-Artefatos de recuperação ficam disponíveis por sete dias nos workflows que os preservam. Localmente, mantenha `data/snapshots/<hash>/` quando houver falha de publicação.
+Artefatos de recuperação em falha guardam apenas diagnósticos JSON (`data/*.json` e `output/collection_metrics.json`) por sete dias, evitando expor o corpus bruto em artefatos públicos. Localmente, mantenha `data/snapshots/<hash>/` quando houver falha de publicação.
 
 O upload de vários assets não é atômico. Se ele for interrompido, pare os escritores e confira os hashes antes de restaurar o mesmo snapshot. Não publique uma cópia antiga sobre uma release mais nova.
 
